@@ -27,16 +27,17 @@ from app.craft.table import Table, unpack
 
 
 def km_per_px(views: dict[str, Any], view: str) -> float:
-    return float(views[view]["across_km"]) / float(views["px_across"])
+    return float(views[view]["km_per_px"])
 
 
-def stats(err_km: F64, kpp: float) -> dict[str, float]:
+def stats(err_km: F64, kpp: float, alt: float = 1.0) -> dict[str, float]:
     return {
         "max_km": float(err_km.max()),
         "p90_km": float(np.percentile(err_km, 90)),
         "max_px": float(err_km.max() / kpp),
         "p90_px": float(np.percentile(err_km, 90) / kpp),
         "km_per_px": kpp,
+        "max_px_alt": float(err_km.max() / kpp * alt),
     }
 
 
@@ -66,19 +67,20 @@ def main(argv: list[str] | None = None) -> int:
     manifest = json.loads((out / "manifest.json").read_text())
     cfg = load_config()
     views = cfg["views"]
+    alt = float(views["alt_view_h_px"]) / float(views["view_h_px"])
     view_of = {c["slug"]: c["view"] for c in cfg["craft"]}
     hz = Horizons()
     rows: list[dict[str, Any]] = []
     control: dict[str, Any] | None = None
     print(
         f"{'craft':<28}{'view':<14}{'km/px':>10}{'max km':>12}{'p90 km':>12}"
-        f"{'max px':>9}{'p90 px':>9}  "
+        f"{'max px':>9}{'p90 px':>9}{'px@1080':>9}  "
     )
     for e in manifest["craft"]:
         table = unpack(gzip.decompress((out / e["table"]["file"]).read_bytes()))
         kpp = km_per_px(views, view_of[e["slug"]])
         truth = truth_at_midpoints(hz, e["horizons_id"], table)
-        s = stats(midpoint_errors(table.pos, table.vel, table.step, truth), kpp)
+        s = stats(midpoint_errors(table.pos, table.vel, table.step, truth), kpp, alt)
         row = {
             "slug": e["slug"],
             "name": e["name"],
@@ -90,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
         rows.append(row)
         print(
             f"{e['name']:<28}{row['view']:<14}{kpp:>10,.1f}{s['max_km']:>12,.3f}"
-            f"{s['p90_km']:>12,.3f}{s['max_px']:>9.3f}{s['p90_px']:>9.3f}  "
+            f"{s['p90_km']:>12,.3f}{s['max_px']:>9.3f}{s['p90_px']:>9.3f}{s['max_px_alt']:>9.3f}  "
             + ("PASS" if row["pass"] else "FAIL")
         )
         if e["slug"] == "parker-solar-probe":

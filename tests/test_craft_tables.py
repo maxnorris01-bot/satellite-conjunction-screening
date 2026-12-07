@@ -245,17 +245,17 @@ def test_existing_dated_table_with_another_step_is_reported_not_reused(tmp_path:
 def test_real_config_is_complete() -> None:
     cfg = cb.load_config()
     names = {c["name"] for c in cfg["craft"]}
-    assert len(names) == 11 and {"Voyager 1", "Juno", "BepiColombo"} <= names
+    assert len(names) == 10 and {"Voyager 1", "Juno", "BepiColombo"} <= names
     for c in cfg["craft"]:
         assert c["view"] in cfg["views"] and c["status_url"].startswith("https://")
-        assert c["verification"] in ("verified", "unverified")
-        assert c["verification"] != "unverified" or c["status"] == "unverified"
+        assert isinstance(c["status_confirmed"], bool) and c["checked"] == "2026-12-07"
+        assert c["page_date"]
     steps = {c["slug"]: c["step_s"] for c in cfg["craft"]}
     assert (
         steps["parker-solar-probe"] == 21600
-        and steps["solar-orbiter"] == 21600
+        and steps["solar-orbiter"] == 7200
         and steps["bepicolombo"] == 600
-        and steps["juno"] == 1800
+        and steps["juno"] == 900
         and steps["mro"] == 900
     )
     assert "licen" not in json.dumps(cfg).lower()  # Horizons terms stay unconfirmed
@@ -279,3 +279,29 @@ def test_craft_upload_plan_headers_and_manifest_last(tmp_path: Path) -> None:
     # the star plan is unchanged
     star = upload.plan(tmp_path, "stars/v1/")
     assert [k for _, k, _ in star] == ["stars/v1/manifest.json"]
+
+
+def test_real_zoom_scales_come_from_the_viewer_constants() -> None:
+    from app.craft.accuracy import km_per_px
+
+    v = cb.load_config()["views"]
+    # camera.ts: minDist 0.02 AU, vertical FOV 60 degrees, 640 px view
+    assert km_per_px(v, "free-camera") == pytest.approx(
+        2 * np.tan(np.pi / 6) * 0.02 * 149597870.7 / 640
+    )
+    # zoomInLimit: the disc fills the view height, so one pixel is radius / (h / 2)
+    assert km_per_px(v, "jupiter-focus") == pytest.approx(71492 / 320)
+    assert km_per_px(v, "mars-focus") == pytest.approx(3396.2 / 320)
+
+
+def test_offset_row_units() -> None:
+    from app.craft.frame_offset import offset_row
+
+    r = offset_row(np.array([3.0, 4.0, 0.0]), 10.0, 0.5)
+    assert r == {"km": 5.0, "radii": 0.5, "px": 10.0}
+
+
+def test_unconfirmed_statuses_are_flagged_and_voyager_1_is_carrier_only() -> None:
+    by = {c["slug"]: c for c in cb.load_config()["craft"]}
+    assert by["voyager-1"]["status"] == "carrier-only" and by["voyager-1"]["status_confirmed"]
+    assert by["juno"]["status_confirmed"] is False and "soho" not in by
