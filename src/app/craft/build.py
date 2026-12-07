@@ -72,6 +72,12 @@ def build(
                 import gzip
 
                 table = unpack(gzip.decompress(path.read_bytes()))
+                if table.step != c["step_s"]:
+                    raise RuntimeError(
+                        f"{rel} exists with step {table.step:.0f} s but the config says "
+                        f"{c['step_s']} s; dated tables are never overwritten, so remove it "
+                        "on purpose or build on another day"
+                    )
                 reused = True
             else:
                 table, _ = hz.vectors_clamped(c["horizons_id"], start, stop, c["step_s"])

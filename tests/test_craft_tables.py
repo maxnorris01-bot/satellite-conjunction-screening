@@ -233,6 +233,15 @@ def test_build_drops_stale_and_failed_craft_alone_and_is_idempotent(tmp_path: Pa
     assert unpack(gzip.decompress(first)).count == 42  # 10 days back .. 31 days ahead, daily
 
 
+def test_existing_dated_table_with_another_step_is_reported_not_reused(tmp_path: Path) -> None:
+    cb.build(tmp_path, NOW, FakeHz(), config=_cfg())  # type: ignore[arg-type]
+    cfg = _cfg()
+    cfg["craft"][0]["step_s"] = 43200
+    m = cb.build(tmp_path, NOW, FakeHz(), config=cfg)  # type: ignore[arg-type]
+    assert "good" not in [e["slug"] for e in m["craft"]]
+    assert any("never overwritten" in d["reason"] for d in m["dropped"])
+
+
 def test_real_config_is_complete() -> None:
     cfg = cb.load_config()
     names = {c["name"] for c in cfg["craft"]}
@@ -242,7 +251,13 @@ def test_real_config_is_complete() -> None:
         assert c["verification"] in ("verified", "unverified")
         assert c["verification"] != "unverified" or c["status"] == "unverified"
     steps = {c["slug"]: c["step_s"] for c in cfg["craft"]}
-    assert steps["parker-solar-probe"] == 21600 and steps["juno"] == 1800 and steps["mro"] == 900
+    assert (
+        steps["parker-solar-probe"] == 21600
+        and steps["solar-orbiter"] == 21600
+        and steps["bepicolombo"] == 600
+        and steps["juno"] == 1800
+        and steps["mro"] == 900
+    )
     assert "licen" not in json.dumps(cfg).lower()  # Horizons terms stay unconfirmed
 
 
