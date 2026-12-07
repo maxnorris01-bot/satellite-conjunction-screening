@@ -331,3 +331,16 @@ def test_orbiter_gets_a_planet_centred_table_and_sun_table_can_be_left_out(tmp_p
     cfg["craft"][0]["sun_table"] = False
     m2 = cb.build(tmp_path / "b", NOW, CentreHz(), config=cfg)  # type: ignore[arg-type]
     assert "table" not in m2["craft"][0] and "table_centred" in m2["craft"][0]
+
+
+def test_craft_plan_skips_dotfiles_and_dot_folders(tmp_path: Path) -> None:
+    (tmp_path / "tables").mkdir()
+    (tmp_path / "tables" / "a-20261207.bin.gz").write_bytes(b"x")
+    (tmp_path / "tables" / "._a-20261207.bin.gz").write_bytes(b"stub")  # macOS AppleDouble
+    (tmp_path / "._manifest.json").write_bytes(b"stub")
+    (tmp_path / "._tables").write_bytes(b"stub")
+    (tmp_path / ".hidden").mkdir()
+    (tmp_path / ".hidden" / "b.bin.gz").write_bytes(b"x")
+    (tmp_path / "manifest.json").write_text("{}")
+    keys = [k for _, k, _ in upload.plan(tmp_path, "craft/v1/")]
+    assert keys == ["craft/v1/tables/a-20261207.bin.gz", "craft/v1/manifest.json"]

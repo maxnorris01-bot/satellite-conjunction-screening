@@ -74,6 +74,7 @@ def craft_plan(src: Path, prefix: str) -> list[tuple[Path, str, dict[str, str]]]
         p.relative_to(src).as_posix()
         for p in sorted(src.rglob("*"))
         if p.is_file()
+        and not any(part.startswith(".") for part in p.relative_to(src).parts)  # ._* stubs
         and (
             p.name == "manifest.json" and p.parent == src or p.relative_to(src).parts[0] == "tables"
         )
