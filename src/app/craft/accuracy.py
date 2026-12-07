@@ -1,0 +1,127 @@
+"""D3 accuracy: Hermite interpolation of each built table vs Horizons at every node midpoint.
+
+    python -m app.craft.accuracy --out runs/craft/v1
+
+Truth is queried at exactly the node midpoints (for the 30 min and 15 min craft these are not on
+an hourly grid). The error must be at most 1 px at the closest zoom where the craft is drawn
+(config/craft.json "views"). The control, Parker with daily steps (every 4th node of its 6 h table,
+truth = the 6 h table's own Horizons node at the middle), must fail.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from app.craft.build import load_config
+from app.craft.horizons import Horizons
+from app.craft.interp import F64, midpoint_errors
+from app.craft.table import Table, unpack
+
+
+def km_per_px(views: dict[str, Any], view: str) -> float:
+    return float(views[view]["across_km"]) / float(views["px_across"])
+
+
+def stats(err_km: F64, kpp: float) -> dict[str, float]:
+    return {
+        "max_km": float(err_km.max()),
+        "p90_km": float(np.percentile(err_km, 90)),
+        "max_px": float(err_km.max() / kpp),
+        "p90_px": float(np.percentile(err_km, 90) / kpp),
+        "km_per_px": kpp,
+    }
+
+
+def truth_at_midpoints(hz: Horizons, hid: str, table: Table) -> F64:
+    t = datetime.fromtimestamp(table.t0 + table.step / 2, UTC)
+    t_stop = datetime.fromtimestamp(table.t_end - table.step / 2, UTC)
+    truth = hz.vectors(hid, t, t_stop, int(table.step))
+    if truth.count != table.count - 1:
+        raise ValueError(f"truth has {truth.count} rows, expected {table.count - 1}")
+    return truth.pos
+
+
+def subsample(table: Table, k: int) -> tuple[Table, F64]:
+    """Every k-th node as a coarser table (k even), and the original table's nodes at the middle
+    of each coarse interval, which are exact Horizons values."""
+    sub = Table(table.t0, table.step * k, table.pos[::k].copy(), table.vel[::k].copy())
+    n = sub.count - 1
+    mid = table.pos[k // 2 :: k][:n]
+    return sub, mid
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--out", default="runs/craft/v1")
+    a = p.parse_args(argv)
+    out = Path(a.out)
+    manifest = json.loads((out / "manifest.json").read_text())
+    cfg = load_config()
+    views = cfg["views"]
+    view_of = {c["slug"]: c["view"] for c in cfg["craft"]}
+    hz = Horizons()
+    rows: list[dict[str, Any]] = []
+    control: dict[str, Any] | None = None
+    print(
+        f"{'craft':<28}{'view':<14}{'km/px':>10}{'max km':>12}{'p90 km':>12}"
+        f"{'max px':>9}{'p90 px':>9}  "
+    )
+    for e in manifest["craft"]:
+        table = unpack(gzip.decompress((out / e["table"]["file"]).read_bytes()))
+        kpp = km_per_px(views, view_of[e["slug"]])
+        truth = truth_at_midpoints(hz, e["horizons_id"], table)
+        s = stats(midpoint_errors(table.pos, table.vel, table.step, truth), kpp)
+        row = {
+            "slug": e["slug"],
+            "name": e["name"],
+            "view": view_of[e["slug"]],
+            "step_s": e["table"]["step_s"],
+            **s,
+            "pass": s["max_px"] <= 1.0,
+        }
+        rows.append(row)
+        print(
+            f"{e['name']:<28}{row['view']:<14}{kpp:>10,.1f}{s['max_km']:>12,.3f}"
+            f"{s['p90_km']:>12,.3f}{s['max_px']:>9.3f}{s['p90_px']:>9.3f}  "
+            + ("PASS" if row["pass"] else "FAIL")
+        )
+        if e["slug"] == "parker-solar-probe":
+            sub, mid = subsample(table, 4)
+            cs = stats(
+                midpoint_errors(sub.pos, sub.vel, sub.step, mid),
+                km_per_px(views, view_of[e["slug"]]),
+            )
+            control = {
+                "slug": e["slug"],
+                "step_s": int(sub.step),
+                **cs,
+                "failed_as_required": cs["max_px"] > 1.0,
+            }
+    if control:
+        print(
+            f"CONTROL Parker daily steps: max {control['max_km']:,.0f} km = "
+            f"{control['max_px']:.1f} px, "
+            f"p90 {control['p90_km']:,.0f} km = {control['p90_px']:.1f} px -> "
+            + (
+                "FAILS as required"
+                if control["failed_as_required"]
+                else "DID NOT FAIL: the check cannot see the problem"
+            )
+        )
+    (out / "accuracy.json").write_text(
+        json.dumps({"rows": rows, "control": control}, indent=1) + "\n"
+    )
+    ok = all(r["pass"] for r in rows) and bool(control and control["failed_as_required"])
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
