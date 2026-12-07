@@ -14,6 +14,7 @@ the checkmark itself. Add new items as they come up; don't wait for a session's 
       - [ ] Max: check the accuracy view scales and the three unverified statuses (SOHO, Juno, MRO).
       - [ ] Max: build, `make craft-accuracy`, then upload plan, put and verify (nothing uploaded yet).
       - [ ] Stage B (the viewer, in portfolio-site) is a later session.
+      - [ ] Note: `docs/sessions/2026-10-14-gaia-star-data.md` says `sftp> put -R` (and `exit`); the Fly sftp shell has neither. Copy one tar file instead (see `docs/craft-tables.md`). Old note left unedited.
 
 *Phase per the 2026-10-03 gate decision (go) in `docs/working-notes-and-decisions.md`: the
 foundation and the frame-time spike are both done, so Phase 1 of the visualization vision is now

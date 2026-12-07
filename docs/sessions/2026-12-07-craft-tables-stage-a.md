@@ -156,3 +156,21 @@ Total **723,825 B gzipped** (cap 1 MB). All 10 craft cover to 2027-01-07T00:00Z,
 ## Tests
 
 97 pass (existing 76 unchanged plus the craft tests, 5 added this round); ruff and mypy clean.
+
+
+---
+
+# Round A3 (after the real upload)
+
+- **Uploaded 2026-12-07 UTC:** `craft/v1/` is live (10 dated tables + `manifest.json`, 11 files,
+  723,825 B of tables + 12,140 B manifest). `upload.py verify` passed: manifest and all tables
+  match, tables gzip and immutable, manifest `max-age=300`.
+- **Image gap:** the deployed image (`5cd87d7`) has no `src/app/craft`, so the builder can't run in
+  a Machine until `make fly-build` from a commit with it. The route used: build locally, tar, copy
+  into a throwaway Machine, run `upload.py` there.
+- **sftp:** no `put -R`, no `exit` (Ctrl-C); copy one tar. The same `put -R` error is in the
+  2026-10-14 star session note (left unedited; noted in `docs/todo.md`).
+- **AppleDouble:** macOS tar added `._*` stubs (21 files listed, not 11). Fix: `COPYFILE_DISABLE=1`
+  in the doc, and `craft_plan` in `upload.py` now skips dotfiles and dot folders (the stars path is
+  unchanged), with a test (failed before the guard, passes after).
+- Tests: 98 pass (22 craft tests); ruff and mypy clean.

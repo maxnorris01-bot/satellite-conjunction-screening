@@ -109,17 +109,37 @@ make craft-upload-plan    # dry run, lists the files and headers (the plan sends
 Rebuilding on the same UTC day reuses that day's table files (idempotent); change a craft's step and
 the builder refuses to reuse its dated file rather than overwrite it.
 
-**As a Fly job from the existing image** (not run or tested; the image already contains `src/` and
-`config/`, so the builder is there, but `scripts/` is not): start a Machine, run the builder, copy
-the tree out, then upload as for the stars:
+**Uploading (the route used on 2026-12-07).** The deployed image (tag `5cd87d7`) predates
+`src/app/craft`, so the builder can **not** run in a Machine from it. Running the builder in a
+Machine works only after `make fly-build` from a commit that has the craft code (then
+`python -m app.craft.build --out /tmp/craft/v1` and `python -m app.craft.accuracy` run there).
+What was actually done: build locally, copy the tree into a throwaway Machine, upload from there.
 
 ```bash
-fly machine run $IMAGE sleep 7200 --name craft-build --region sjc -a satellite-conjunction-screening
-fly ssh console --machine <ID> -a satellite-conjunction-screening -C "python -m app.craft.build --out /tmp/craft/v1"
-fly ssh console --machine <ID> -a satellite-conjunction-screening -C "python -m app.craft.accuracy --out /tmp/craft/v1"
-fly ssh sftp shell --machine <ID> -a satellite-conjunction-screening     # put scripts/star_data/upload.py /tmp/upload.py
-fly ssh console --machine <ID> -a satellite-conjunction-screening -C "python /tmp/upload.py put --src /tmp/craft/v1 --prefix craft/v1/ --go"
+make craft-build && make craft-accuracy
+COPYFILE_DISABLE=1 tar cf /tmp/craft-v1.tar -C runs/craft/v1 manifest.json tables
+fly machine run $IMAGE sleep 7200 --name craft-upload --region sjc -a satellite-conjunction-screening
+fly ssh sftp shell --machine <ID> -a satellite-conjunction-screening
+#   sftp> put /tmp/craft-v1.tar /tmp/craft-v1.tar
+#   sftp> put scripts/star_data/upload.py /tmp/upload.py
+#   (the sftp shell has no `put -R` and no `exit`: copy ONE tar file, leave with Ctrl-C)
+fly ssh console --machine <ID> -a satellite-conjunction-screening \
+  -C "sh -c 'mkdir -p /tmp/craft/v1 && tar xf /tmp/craft-v1.tar -C /tmp/craft/v1'"
+fly ssh console --machine <ID> -a satellite-conjunction-screening \
+  -C "python /tmp/upload.py put --src /tmp/craft/v1 --prefix craft/v1/"   # dry run: must say 11 files
+fly ssh console --machine <ID> -a satellite-conjunction-screening \
+  -C "python /tmp/upload.py put --src /tmp/craft/v1 --prefix craft/v1/ --go"
+uv run python scripts/star_data/upload.py verify --src runs/craft/v1 --prefix craft/v1/   # from the Mac
+fly machine destroy <ID> --force -a satellite-conjunction-screening
 ```
+
+`COPYFILE_DISABLE=1` matters: macOS `tar` otherwise adds `._*` AppleDouble stubs, and the first dry
+run listed 21 files instead of 11. The plan now also skips dotfiles, but check the dry run says 11
+files before `--go`.
+
+**First upload, 2026-12-07 UTC:** live at `craft/v1/`: 10 dated tables (`*-20261207.bin.gz`) plus
+`manifest.json`, 11 files, 723,825 B of tables and 12,140 B of manifest. `verify` passed: manifest
+and all tables match, tables gzip and immutable, manifest `max-age=300`.
 
 The upload script (`scripts/star_data/upload.py`) takes the `craft/` prefix: dated tables
 `immutable`, `manifest.json` cached 5 minutes, manifest sent last, dated tables already in the
