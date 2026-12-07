@@ -8,6 +8,7 @@ is dropped alone and reported; the rest are still published.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import sys
@@ -65,56 +66,64 @@ def build(
     for c in cfg["craft"]:
         if only and c["slug"] not in only:
             continue
-        rel = f"tables/{c['slug']}-{stamp}.bin.gz"
-        path = out / rel
-        try:
-            if path.exists():  # never overwrite a dated table
-                import gzip
-
-                table = unpack(gzip.decompress(path.read_bytes()))
-                if table.step != c["step_s"]:
-                    raise RuntimeError(
-                        f"{rel} exists with step {table.step:.0f} s but the config says "
-                        f"{c['step_s']} s; dated tables are never overwritten, so remove it "
-                        "on purpose or build on another day"
+        # (manifest key, file suffix, Horizons centre). Orbiters also get a planet-centred table
+        # (the viewer's planets come from astronomy-engine, which is off Horizons by 0.2-1.4 planet
+        # radii); `sun_table: false` leaves the Sun-centred one out to stay under the size cap.
+        frames = [("table", "", "500@10")] if c.get("sun_table", True) else []
+        if c.get("centre"):
+            frames.append(
+                ("table_centred", "-" + c["centre"]["name"].lower(), "500@" + c["centre"]["id"])
+            )
+        tabs: dict[str, dict[str, Any]] = {}
+        problem = None
+        for key, suffix, centre in frames:
+            rel = f"tables/{c['slug']}{suffix}-{stamp}.bin.gz"
+            path = out / rel
+            try:
+                if path.exists():  # never overwrite a dated table
+                    table = unpack(gzip.decompress(path.read_bytes()))
+                    if table.step != c["step_s"]:
+                        raise RuntimeError(
+                            f"{rel} exists with step {table.step:.0f} s but the config says "
+                            f"{c['step_s']} s; dated tables are never overwritten, so remove it "
+                            "on purpose or build on another day"
+                        )
+                    reused = True
+                else:
+                    table, _ = hz.vectors_clamped(
+                        c["horizons_id"], start, stop, c["step_s"], centre
                     )
-                reused = True
-            else:
-                table, _ = hz.vectors_clamped(c["horizons_id"], start, stop, c["step_s"])
-                reused = False
-        except Exception as e:  # one craft failing must not sink the others
-            dropped.append({"slug": c["slug"], "name": c["name"], "reason": f"fetch failed: {e}"})
-            print(f"DROP  {c['name']:<28} fetch failed: {e}")
-            continue
-        problem = coverage_problem(table, now)
-        print(
-            f"{'DROP ' if problem else 'ok   '} {c['name']:<28} coverage end {iso(table.t_end)}"
-            f"  {table.count} nodes @ {c['step_s']} s" + (f"  ({problem})" if problem else "")
-        )
+                    reused = False
+            except Exception as e:  # one craft failing must not sink the others
+                problem = f"fetch failed: {e}"
+                break
+            problem = coverage_problem(table, now)
+            print(
+                f"{'DROP ' if problem else 'ok   '} {c['name']:<28} {centre:<8} coverage end "
+                f"{iso(table.t_end)}  {table.count} nodes @ {c['step_s']} s"
+                + (f"  ({problem})" if problem else "")
+            )
+            if problem:
+                break
+            if not reused:
+                path.write_bytes(gzip_bytes(pack(table)))
+            gz = path.read_bytes()
+            tabs[key] = {
+                "file": rel,
+                "count": table.count,
+                "step_s": c["step_s"],
+                "start": iso(table.t0),
+                "coverage_end": iso(table.t_end),
+                "bytes": len(pack(table)),
+                "gz_bytes": len(gz),
+                "sha256": hashlib.sha256(gz).hexdigest(),
+                "centre": "Sun" if key == "table" else c["centre"]["name"],
+            }
         if problem:
             dropped.append({"slug": c["slug"], "name": c["name"], "reason": problem})
             continue
-        if not reused:
-            path.write_bytes(gzip_bytes(pack(table)))
-        gz = path.read_bytes()
-        meta = {k: v for k, v in c.items() if k not in ("view", "step_s", "slug")} | {
-            "slug": c["slug"]
-        }
-        entries.append(
-            meta
-            | {
-                "table": {
-                    "file": rel,
-                    "count": table.count,
-                    "step_s": c["step_s"],
-                    "start": iso(table.t0),
-                    "coverage_end": iso(table.t_end),
-                    "bytes": len(pack(table)),
-                    "gz_bytes": len(gz),
-                    "sha256": hashlib.sha256(gz).hexdigest(),
-                }
-            }
-        )
+        meta = {k: v for k, v in c.items() if k not in ("view", "step_s", "slug", "sun_table")}
+        entries.append(meta | {"slug": c["slug"]} | tabs)
     manifest = {
         "version": 1,
         "format_version": 1,
@@ -141,7 +150,9 @@ def build(
         "dropped": dropped,
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")  # last
-    gz_total = sum(e["table"]["gz_bytes"] for e in entries)
+    gz_total = sum(
+        t["gz_bytes"] for e in entries for k, t in e.items() if k in ("table", "table_centred")
+    )
     print(f"{len(entries)} craft, {len(dropped)} dropped, tables {gz_total:,} B gzipped")
     return manifest
 

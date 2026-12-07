@@ -25,6 +25,8 @@ from app.craft.horizons import Horizons
 from app.craft.interp import F64, midpoint_errors
 from app.craft.table import Table, unpack
 
+CENTRES = [(c["slug"], c["centre"]["id"]) for c in load_config()["craft"] if c.get("centre")]
+
 
 def km_per_px(views: dict[str, Any], view: str) -> float:
     return float(views[view]["km_per_px"])
@@ -41,10 +43,10 @@ def stats(err_km: F64, kpp: float, alt: float = 1.0) -> dict[str, float]:
     }
 
 
-def truth_at_midpoints(hz: Horizons, hid: str, table: Table) -> F64:
+def truth_at_midpoints(hz: Horizons, hid: str, table: Table, centre: str = "500@10") -> F64:
     t = datetime.fromtimestamp(table.t0 + table.step / 2, UTC)
     t_stop = datetime.fromtimestamp(table.t_end - table.step / 2, UTC)
-    truth = hz.vectors(hid, t, t_stop, int(table.step))
+    truth = hz.vectors(hid, t, t_stop, int(table.step), centre)
     if truth.count != table.count - 1:
         raise ValueError(f"truth has {truth.count} rows, expected {table.count - 1}")
     return truth.pos
@@ -76,26 +78,27 @@ def main(argv: list[str] | None = None) -> int:
         f"{'craft':<28}{'view':<14}{'km/px':>10}{'max km':>12}{'p90 km':>12}"
         f"{'max px':>9}{'p90 px':>9}{'px@1080':>9}  "
     )
-    for e in manifest["craft"]:
-        table = unpack(gzip.decompress((out / e["table"]["file"]).read_bytes()))
+    for e, key in [(e, k) for e in manifest["craft"] for k in ("table", "table_centred") if k in e]:
+        table = unpack(gzip.decompress((out / e[key]["file"]).read_bytes()))
         kpp = km_per_px(views, view_of[e["slug"]])
-        truth = truth_at_midpoints(hz, e["horizons_id"], table)
+        centre = "500@10" if key == "table" else "500@" + dict(CENTRES)[e["slug"]]
+        truth = truth_at_midpoints(hz, e["horizons_id"], table, centre)
         s = stats(midpoint_errors(table.pos, table.vel, table.step, truth), kpp, alt)
         row = {
             "slug": e["slug"],
-            "name": e["name"],
+            "name": e["name"] + ("" if key == "table" else f" ({e[key]['centre']}-centred)"),
             "view": view_of[e["slug"]],
-            "step_s": e["table"]["step_s"],
+            "step_s": e[key]["step_s"],
             **s,
             "pass": s["max_px"] <= 1.0,
         }
         rows.append(row)
         print(
-            f"{e['name']:<28}{row['view']:<14}{kpp:>10,.1f}{s['max_km']:>12,.3f}"
+            f"{row['name']:<28}{row['view']:<14}{kpp:>10,.1f}{s['max_km']:>12,.3f}"
             f"{s['p90_km']:>12,.3f}{s['max_px']:>9.3f}{s['p90_px']:>9.3f}{s['max_px_alt']:>9.3f}  "
             + ("PASS" if row["pass"] else "FAIL")
         )
-        if e["slug"] == "parker-solar-probe":
+        if e["slug"] == "parker-solar-probe" and key == "table":
             sub, mid = subsample(table, 4)
             cs = stats(
                 midpoint_errors(sub.pos, sub.vel, sub.step, mid),

@@ -184,7 +184,9 @@ class FakeHz:
     def __init__(self) -> None:
         self.calls: list[str] = []
 
-    def vectors_clamped(self, hid: str, start: datetime, stop: datetime, step_s: int) -> Any:
+    def vectors_clamped(
+        self, hid: str, start: datetime, stop: datetime, step_s: int, centre: str = "500@10"
+    ) -> Any:
         self.calls.append(hid)
         if hid == "-1":
             raise RuntimeError("boom")
@@ -253,7 +255,7 @@ def test_real_config_is_complete() -> None:
     steps = {c["slug"]: c["step_s"] for c in cfg["craft"]}
     assert (
         steps["parker-solar-probe"] == 21600
-        and steps["solar-orbiter"] == 7200
+        and steps["solar-orbiter"] == 3600
         and steps["bepicolombo"] == 600
         and steps["juno"] == 900
         and steps["mro"] == 900
@@ -305,3 +307,27 @@ def test_unconfirmed_statuses_are_flagged_and_voyager_1_is_carrier_only() -> Non
     by = {c["slug"]: c for c in cb.load_config()["craft"]}
     assert by["voyager-1"]["status"] == "carrier-only" and by["voyager-1"]["status_confirmed"]
     assert by["juno"]["status_confirmed"] is False and "soho" not in by
+
+
+def test_orbiter_gets_a_planet_centred_table_and_sun_table_can_be_left_out(tmp_path: Path) -> None:
+    class CentreHz(FakeHz):
+        centres: list[str] = []
+
+        def vectors_clamped(
+            self, hid: str, start: datetime, stop: datetime, step_s: int, centre: str = "500@10"
+        ) -> Any:
+            self.centres.append(centre)
+            return super().vectors_clamped(hid, start, stop, step_s, centre)
+
+    cfg = _cfg()
+    cfg["craft"] = cfg["craft"][:1]
+    cfg["craft"][0]["centre"] = {"id": "599", "name": "Jupiter"}
+    hz = CentreHz()
+    m = cb.build(tmp_path, NOW, hz, config=cfg)  # type: ignore[arg-type]
+    e = m["craft"][0]
+    assert hz.centres == ["500@10", "500@599"]
+    assert e["table_centred"]["file"] == "tables/good-jupiter-20261207.bin.gz"
+    assert e["table_centred"]["centre"] == "Jupiter" and e["table"]["centre"] == "Sun"
+    cfg["craft"][0]["sun_table"] = False
+    m2 = cb.build(tmp_path / "b", NOW, CentreHz(), config=cfg)  # type: ignore[arg-type]
+    assert "table" not in m2["craft"][0] and "table_centred" in m2["craft"][0]

@@ -163,8 +163,8 @@ def cmd_verify_craft(a: argparse.Namespace) -> int:
     ok = json.loads(body) == local and "immutable" not in (cc or "")
     bad += not ok
     print(f"  {'ok ' if ok else 'BAD'} manifest.json cache={cc}")
-    for e in local["craft"]:
-        t = e["table"]
+    tables = [e[k] for e in local["craft"] for k in ("table", "table_centred") if k in e]
+    for t in tables:
         body, enc, cc = get(t["file"])
         ok = hashlib.sha256(body).hexdigest() == t["sha256"] and enc == "gzip"
         bad += not ok

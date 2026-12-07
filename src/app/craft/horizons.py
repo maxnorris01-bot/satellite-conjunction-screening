@@ -67,13 +67,15 @@ class Horizons:
         self.pace_s = pace_s
         self._last = False
 
-    def vectors(self, hid: str, start: datetime, stop: datetime, step_s: int) -> Table:
+    def vectors(
+        self, hid: str, start: datetime, stop: datetime, step_s: int, centre: str = "500@10"
+    ) -> Table:
         """Sun-centred ecliptic ICRF vectors from `start` to `stop` (UTC) every `step_s` seconds."""
         params = {
             "format": "json",
             "COMMAND": f"'{hid}'",
             "EPHEM_TYPE": "VECTORS",
-            "CENTER": "'500@10'",
+            "CENTER": f"'{centre}'",
             "START_TIME": f"'{_stamp(start)}'",
             "STOP_TIME": f"'{_stamp(stop)}'",
             "STEP_SIZE": f"'{step_s // 60} m'",
@@ -105,16 +107,16 @@ class Horizons:
         raise AssertionError("unreachable")
 
     def vectors_clamped(
-        self, hid: str, start: datetime, stop: datetime, step_s: int
+        self, hid: str, start: datetime, stop: datetime, step_s: int, centre: str = "500@10"
     ) -> tuple[Table, datetime]:
         """Like `vectors`, but when Horizons' ephemeris ends before `stop`, retry once up to the
         last whole step it has. Returns the table and the stop actually used."""
         try:
-            return self.vectors(hid, start, stop, step_s), stop
+            return self.vectors(hid, start, stop, step_s, centre), stop
         except NoCoverage as e:
             if e.kind != "after":
                 raise
             span = (e.limit - start).total_seconds() - 120.0  # TDB vs UT margin
             k = int(span // step_s)
             stop2 = start + timedelta(seconds=k * step_s)
-            return self.vectors(hid, start, stop2, step_s), stop2
+            return self.vectors(hid, start, stop2, step_s, centre), stop2

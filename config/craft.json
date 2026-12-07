@@ -105,7 +105,7 @@
       "agency": "ESA/NASA",
       "class": "solar orbiter",
       "launch": "2020-02-10",
-      "step_s": 7200,
+      "step_s": 3600,
       "view": "free-camera",
       "home": "Sun orbit",
       "status": "operating",
@@ -172,7 +172,11 @@
       "description": "Circles Jupiter in a long loop, dipping close to the cloud tops every 33 days to measure its gravity, magnetic field and interior.",
       "checked": "2026-12-07",
       "page_date": "2026-11-03",
-      "status_confirmed": false
+      "status_confirmed": false,
+      "centre": {
+        "id": "599",
+        "name": "Jupiter"
+      }
     },
     {
       "slug": "mro",
@@ -191,7 +195,11 @@
       "description": "Maps Mars from a low orbit with a high-resolution camera and radar, and relays data from the surface rovers.",
       "checked": "2026-12-07",
       "page_date": "2026-09-03",
-      "status_confirmed": true
+      "status_confirmed": true,
+      "centre": {
+        "id": "499",
+        "name": "Mars"
+      }
     },
     {
       "slug": "bepicolombo",
@@ -210,7 +218,11 @@
       "description": "Two orbiters, one European and one Japanese, that flew to Mercury in a stack and are now settling into orbit to map the planet.",
       "checked": "2026-12-07",
       "page_date": "2026-12-04",
-      "status_confirmed": true
+      "status_confirmed": true,
+      "centre": {
+        "id": "199",
+        "name": "Mercury"
+      }
     }
   ],
   "credit": "NASA/JPL Horizons On-Line Ephemeris System",
