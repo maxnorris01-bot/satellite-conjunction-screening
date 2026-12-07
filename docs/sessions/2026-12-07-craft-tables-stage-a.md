@@ -92,3 +92,67 @@ prompts or agent logic changed, so no live eval applies).
 Review: `git diff main --stat`. Then, to upload (nothing has been):
 `make craft-build && make craft-accuracy && make craft-upload-plan`, and the Machine-based `put` and
 `verify` commands in `docs/craft-tables.md`.
+
+
+---
+
+# Round A2 (corrections after checkpoint A)
+
+Why: Stage A's statuses came from search snippets, its zooms were guesses, Juno passed at 0.94 px,
+and viewer planets (astronomy-engine) and craft (Horizons) could disagree.
+
+## Statuses, from full official pages, checked 2026-12-07
+
+| Craft | Status | Page date | Confirmed | Changed from A |
+|---|---|---|---|---|
+| Voyager 1 | carrier-only since 2026-11-14 (no science or engineering data; cause under investigation) | 2026-11-18 | yes | **yes** (was operating) |
+| Voyager 2 | operating | 2026-08-04 | yes | no (date now the post's) |
+| New Horizons | cruising | 2026-07-07 | yes (APL site unreadable) | no |
+| Parker Solar Probe | operating | 2026-09-10 | yes (3 months old) | no |
+| Solar Orbiter | operating | undated page, newest item 2026-11-25 | yes | no |
+| Europa Clipper | cruising | 2026-12-03 | yes | no |
+| JWST | operating ("Active Mission" label only) | undated page | yes | source changed to NASA |
+| Juno | operating | 2026-11-03 | **no** | **now unconfirmed**: pages say Active/Current but still give a September 2025 end date; newest official item found 2026-01-27 |
+| MRO | operating | 2026-09-03 | yes | **now confirmed** (NASA page "Active Mission", 2006 - ongoing); the HiRISE article is Dec 2025, not 2026 |
+| BepiColombo | arriving (in Mercury orbit since 2026-11-21) | 2026-12-04 | yes | source now the 2026-12-04 ESA article |
+
+SOHO is **removed** from the craft list (it was not in this round's list; its Horizons ephemeris
+also ends 2026-12-14). `config/craft.json` now has `status_confirmed`, `page_date`, `checked`.
+Pages were read in full by fetch agents; a few page dates are absent and noted as such.
+
+## Accuracy at the viewer's real zooms (640 px view; px@1080 also shown)
+
+| Craft | Step | Zoom (km/px) | Max km | P90 km | Max px | px@1080 |
+|---|---|---|---|---|---|---|
+| Voyager 1, 2, New Horizons | 1 d | free-camera (5,398) | 0.000 | 0.000 | 0.000 | 0.000 |
+| Parker | 6 h | free-camera | 2,167.7 | 20.6 | 0.402 | 0.678 |
+| Solar Orbiter | 1 h | free-camera | 893.7 | 0.000 | 0.166 | 0.279 |
+| Europa Clipper | 1 h | free-camera | 2,109.4 | 0.000 | 0.391 | 0.659 |
+| JWST | 1 d | free-camera | 0.061 | 0.060 | 0.000 | 0.000 |
+| Juno (Jupiter-centred) | 15 min | jupiter-focus (223.4) | 25.0 | 0.000 | 0.112 | 0.189 |
+| MRO (Mars-centred) | 15 min | mars-focus (10.6) | 4.95 | 4.92 | 0.466 | 0.787 |
+| BepiColombo (Mercury-centred) | 10 min | mercury-focus (7.6) | 1.96 | 0.31 | 0.258 | 0.435 |
+| **Control: Parker, daily** | 1 d | free-camera | 199,977 | 3,194 | **37.0** | |
+
+At the real zooms the first run (Clipper at 1 d, Solar Orbiter at 6 h/2 h) failed or was marginal,
+so Clipper is now 1 h (its Earth flyby is in the window) and Solar Orbiter 1 h (2 h left 0.62 px,
+1.04 px at 1080). Juno at 15 min: 0.112 px, a margin of 0.89 px (was 0.94 px at 30 min).
+
+## Frame offset: astronomy-engine vs Horizons (km; radii; px at the focus zoom)
+
+Five dates, 2026-11-27 to 2027-01-06 (full table in `runs/craft/v1/frame_offset.json`):
+Mercury 1,296-3,402 km (0.53-1.39 radii, 170-446 px); Mars 1,126-1,510 km (0.33-0.44 radii,
+106-142 px); Jupiter 14,665-15,427 km (0.21 radii, 66-69 px); Earth 452-557 km (0.07-0.09 radii,
+0.08-0.10 px at the free-camera limit); Earth-Moon barycentre the same as Earth.
+**Decision: needed.** Every planet-focus offset is far above 1 px, so Juno, MRO and BepiColombo
+have planet-centred tables. They replace the Sun-centred ones: having both is 1,308,235 B gzipped,
+over the 1 MB cap. This is a deviation from "beside": say if you would rather keep both and raise
+the cap.
+
+## Sizes and coverage
+
+Total **723,825 B gzipped** (cap 1 MB). All 10 craft cover to 2027-01-07T00:00Z, 31 days past the run.
+
+## Tests
+
+97 pass (existing 76 unchanged plus the craft tests, 5 added this round); ruff and mypy clean.

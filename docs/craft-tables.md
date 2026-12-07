@@ -43,18 +43,32 @@ spaced about 2,000 km apart at that range and about 16 km apart at Mars' distanc
 19 km pixel at Mars focus. float64 costs about 0.5 MB gzipped in total, under the 1 MB limit, so there
 is no reason to risk it. (Not measured; this is arithmetic.)
 
-Steps: 1 day by default; Parker 6 h; Solar Orbiter 6 h; Juno 30 min; MRO 15 min; BepiColombo
-10 min. The window is 10 days back to 31 days ahead of the start of the run's UTC day.
+Steps: 1 day by default; Parker 6 h; Solar Orbiter 1 h; Europa Clipper 1 h (its Earth flyby of
+2026-12-03 is in the window); Juno 15 min; MRO 15 min; BepiColombo 10 min. The window is 10 days back to 31 days ahead of the start of the run's UTC day.
 
 ## Manifest
 
 `version`, `format_version`, `retrieved`, `window`, `source`, `encoding`, `min_ahead_days` (8),
 `attribution` (`credit`, `terms_note`), `craft`: one entry per published craft with `name`, `slug`,
 `horizons_id`, `agency`, `class`, `launch`, `home`, `description`, `status`, `status_date`,
-`status_url`, `status_note`, `verification` (`verified` or `unverified`) and
-`table` (`file`, `count`, `step_s`, `start`, `coverage_end`, `bytes`, `gz_bytes`, `sha256`), and
-`dropped`: craft left out and why. A viewer must show `status` as unverified where
-`verification` says so, and must treat a craft missing from `craft` as absent.
+`status_url`, `page_date`, `checked`, `status_note`, `status_confirmed` (true or false) and
+`table` / `table_centred` (`file`, `count`, `step_s`, `start`, `coverage_end`, `bytes`, `gz_bytes`,
+`sha256`, `centre`), and
+`dropped`: craft left out and why. A viewer shows a "status not confirmed" label where
+`status_confirmed` is false, and must treat a craft missing from `craft` as absent.
+
+## Planet-centred tables (Juno, MRO, BepiColombo)
+
+The viewer's planets come from astronomy-engine and the craft from Horizons, and the two differ by
+0.2 to 1.4 planet radii (Mercury 1,300-3,400 km, Mars 1,100-1,500 km, Jupiter ~15,000 km), hundreds
+of pixels at planet focus. So the three orbiters have **`table_centred`**: the same format, but the
+vectors are relative to the planet's centre (Horizons `500@599`, `500@499`, `500@199`; same
+ecliptic ICRF axes). The viewer draws the craft at `planet position + interpolated vector`, which
+keeps it on its planet whatever the planet source. These three have **no Sun-centred table**
+(`sun_table: false`): both would be 1.31 MB gzipped, over the 1 MB cap. Measurements:
+`runs/craft/v1/frame_offset.json`, from `uv run --with astronomy-engine python -m app.craft.frame_offset`.
+Earth and the Earth-Moon barycentre differ by about 500 km (0.1 px at the free-camera limit), so
+JWST needs nothing extra.
 
 ## Staleness (D4)
 
@@ -66,14 +80,20 @@ also check `coverage_end` against the clock and hide a craft that has run out be
 ## Accuracy (D3)
 
 `make craft-accuracy` compares Hermite interpolation of each built table at every node midpoint
-with Horizons queried at exactly those midpoints (the brief's hourly truth, except the 30 min and
-15 min tables, whose midpoints aren't on the hour). Pass: max error at most 1 px at the closest
-zoom where the craft is drawn. The scales (`config/craft.json`, `views`) are the builder's reading
-of the viewer: a planet focus view is 3.6 planet radii across 640 px; "near-sun" is 0.1 AU across;
-"whole-system" is 35 AU across; the L1/L2 craft are judged at Earth focus. **Confirm these against
-the PR 6 rules**, which were not available to the builder. The control must fail: Parker with
-daily steps (every 4th node of its 6 h table). Exit status is non-zero if any craft fails or the
-control passes. Results: `docs/sessions/2026-12-07-craft-tables-stage-a.md`.
+with Horizons queried at exactly those midpoints (the brief's hourly truth, except where the step
+is finer than an hour). Pass: max error at most 1 px at the closest zoom where the craft is drawn,
+with a 640 px view height; the report also prints the max in px for a 1080 px view. Scales are read
+from `portfolio-site/src/satpov2/` (read-only) and recorded in `config/craft.json` `views`:
+
+- **free-camera** (every heliocentric craft and JWST): `camera.ts` `LIMITS.minDist` = 0.02 AU with
+  `VFOV_DEG` = 60, so 2 tan 30 x 0.02 AU / 640 px = 5,398 km/px.
+- **planet focus** (Juno, MRO, BepiColombo): `mount.ts:115` `zoomClamp` with `camera.ts:95`
+  `zoomInLimit`: the disc fills the view height, so one pixel is radius / 320 (radii from
+  `world.ts` `PLANET_RADIUS_KM`): Jupiter 223.4 km, Mars 10.6 km, Mercury 7.6 km.
+
+Control that must fail: Parker with daily steps (every 4th node of its 6 h table). Exit status is
+non-zero if any craft fails or the control passes. Results:
+`docs/sessions/2026-12-07-craft-tables-stage-a.md`.
 
 ## Running it
 
@@ -83,7 +103,7 @@ backoff):
 ```bash
 make craft-build          # runs/craft/v1/
 make craft-accuracy       # must exit 0
-make craft-upload-plan    # dry run, lists the files and headers
+make craft-upload-plan    # dry run, lists the files and headers (the plan sends nothing)
 ```
 
 Rebuilding on the same UTC day reuses that day's table files (idempotent); change a craft's step and
@@ -115,7 +135,7 @@ as the gate before the upload. Max sets the schedule himself; nothing here is sc
 
 ## Known limits
 
-- Juno at 30 min is close to the limit (see the session note); a perijove at a different phase
-  could fail the check, in which case use 15 min.
+- Solar Orbiter (Venus flyby 2026-12-24) and Europa Clipper (Earth flyby 2026-12-03) need 1 h
+  steps only while a flyby is in the window; the accuracy check is the gate on every build.
 - BepiColombo will need finer steps again once MPO reaches its 2.3 h science orbit (April 2027).
 - The Horizons terms for redistribution are unconfirmed.
