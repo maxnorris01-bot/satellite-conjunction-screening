@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test screen publish-local fly-build fly-machine-create fly-update fly-unschedule eval-fast eval-fast-live eval-standard eval-nightly
+.PHONY: craft-build craft-accuracy craft-upload-plan install lint format typecheck test screen publish-local fly-build fly-machine-create fly-update fly-unschedule eval-fast eval-fast-live eval-standard eval-nightly
  
 install:
 	uv sync
@@ -84,3 +84,17 @@ eval-standard:
 
 eval-nightly:
 	APP_LLM_MODE=mock APP_TRACING_DISABLED=1 uv run python -m evals.run --tier nightly
+
+# Deep-space craft tables (docs/craft-tables.md). Separate from the daily run; no bucket access here.
+# craft-build queries Horizons (about 1 minute, one query at a time); craft-accuracy re-queries it
+# for the truth at every node midpoint and exits non-zero unless every craft is within 1 px and
+# the Parker daily-step control fails.
+craft-build:
+	uv run python -m app.craft.build --out runs/craft/v1
+
+craft-accuracy:
+	uv run python -m app.craft.accuracy --out runs/craft/v1
+
+# Dry run: lists what an upload would send. The real upload is a separate, deliberate step.
+craft-upload-plan:
+	uv run python scripts/star_data/upload.py plan --src runs/craft/v1 --prefix craft/v1/

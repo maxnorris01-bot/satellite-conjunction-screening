@@ -1929,3 +1929,14 @@ Written up in [`docs/sessions/2026-10-17-v1-close-out.md`](sessions/2026-10-17-v
 - `README.md`'s Known Failures section (if present) - the detailed, evidence-quoted record of real
   bugs found and their status.
 - `docs/adr/` - specific architectural decisions with fuller reasoning than fits here.
+
+## 2026-12-07: craft tables, Stage A decisions
+
+- float64 tables, cubic Hermite between nodes, Sun-centred ecliptic ICRF, UT times. float32 is too
+  coarse for the Voyagers (~2,000 km spacing) and nearly one pixel at Mars focus.
+- Accuracy is judged per craft at the closest zoom it is drawn, with truth queried at node
+  midpoints. The zoom scales are the builder's assumption (the PR 6 rules doc was not on disk);
+  they need Max's check. Solar Orbiter (6 h) and BepiColombo (10 min) got finer steps than the
+  brief listed because the first run failed them. Details: `docs/sessions/2026-12-07-craft-tables-stage-a.md`.
+- Horizons redistribution terms stay "unconfirmed"; no licence is stated anywhere.
+
