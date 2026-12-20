@@ -1,0 +1,539 @@
+{
+ "version": 1,
+ "note": "Batch 2 (B1a): new craft (config/craft.json, the first ten, is unchanged; their re-checked statuses are in existing_status). Each new craft: Horizons id resolved through the Horizons lookup API on 2026-12-19; status from the full text of an official page.",
+ "views": {
+  "moon-focus": {
+   "km_per_px": 5.429375,
+   "basis": "the Moon fills the view height at the closest zoom, as a planet does: radius 1737.4 km / (640 px / 2); the Moon's own landed view is the closest the viewer goes"
+  }
+ },
+ "existing_status": {
+  "voyager-1": {
+   "status": "engineering data only",
+   "status_date": "2026-12-08",
+   "status_url": "https://science.nasa.gov/blogs/voyager/2026/12/10/nasas-voyager-1-sending-data-to-earth-again/",
+   "page_date": "2026-12-10",
+   "checked": "2026-12-19",
+   "status_confirmed": true,
+   "status_note": "NASA's 2026-12-10 Voyager blog: on 2026-12-08 Voyager 1 resumed sending engineering data after a flight-data-subsystem reset; the team keeps it in a mode that returns no science data while it confirms the craft is healthy. (Last round: carrier-only since 2026-11-14.)"
+  },
+  "voyager-2": {
+   "checked": "2026-12-19",
+   "status_note": "NASA's 2026-08-04 blog: enough power to keep three science instruments running longer than expected. Re-checked 2026-12-19: the Voyager blog index shows no newer Voyager 2 post."
+  },
+  "new-horizons": {
+   "checked": "2026-12-19",
+   "status_note": "NASA 2026-07-07: awake on 2026-06-23 after a 321-day hibernation, every status report green. Re-checked 2026-12-19: NASA's mission page (last updated 2026-05-11) and the newest NASA post about it (2026-08-05, a Pluto result) add nothing newer about the craft; APL's own site could not be read, so this stays a single source."
+  },
+  "parker-solar-probe": {
+   "status_date": "2026-12-05",
+   "status_url": "https://science.nasa.gov/blogs/parker-solar-probe/2026/12/09/nasas-parker-solar-probe-marks-30th-solar-encounter/",
+   "page_date": "2026-12-09",
+   "checked": "2026-12-19",
+   "status_note": "NASA's 2026-12-09 post: 30th close approach on 2026-12-01; beacon tone on 2026-12-05 showed systems operating normally; mission extended through 2029."
+  },
+  "solar-orbiter": {
+   "checked": "2026-12-19",
+   "status_note": "ESA Cosmos page: 'currently operating synoptics programs'; Venus flyby due 2026-12-24. The page carries no date of its own; re-checked 2026-12-19, nothing newer found."
+  },
+  "europa-clipper": {
+   "status_url": "https://science.nasa.gov/blogs/europa-clipper/2026/12/03/nasas-europa-clipper-successfully-completes-earth-gravity-assist/",
+   "checked": "2026-12-19",
+   "status_note": "NASA 2026-12-03: Earth gravity assist completed at 3,228 km altitude, craft in good shape and operating normally, Jupiter arrival 2030; NASA's mission page (last updated 2026-12-09) repeats it."
+  },
+  "jwst": {
+   "checked": "2026-12-19",
+   "page_date": "2026-12-18",
+   "status_note": "NASA's Webb mission page (last updated 2026-12-18) is labelled 'Active Mission' and shows 2026 observations (Carina Nebula image of 2026-08-06); it states no health detail. Label only."
+  },
+  "juno": {
+   "checked": "2026-12-19",
+   "status_note": "Not confirmed: NASA's Juno page (last updated 2026-11-03) is labelled 'Active Mission' but still gives an extended-mission end of September 2025; no end-of-mission or extension notice was found in 2026. A status page that does not say what has happened since September 2025 cannot confirm the label."
+  },
+  "mro": {
+   "checked": "2026-12-19",
+   "status_note": "NASA's MRO page (last updated 2026-12-08, previously 2026-09-03) is labelled 'Active Mission', 'Mission Duration 2006 - ongoing'; no incident reported."
+  },
+  "bepicolombo": {
+   "status": "arrived",
+   "status_date": "2026-12-10",
+   "status_url": "https://www.esa.int/missions/about-us/directorates/science/bepicolombo",
+   "page_date": "2026-12-10",
+   "checked": "2026-12-19",
+   "status_confirmed": true,
+   "status_note": "ESA 2026-12-10: 'BepiColombo becomes first two-spacecraft mission at Mercury'; MPO and JAXA's Mio separated on the night of 2026-12-09; science from April 2027. The table follows Horizons' MPO-BepiColombo (-121)."
+  }
+ },
+ "craft": [
+  {
+   "slug": "mars-express",
+   "name": "Mars Express",
+   "horizons_id": "-41",
+   "agency": "ESA",
+   "class": "planetary orbiter",
+   "launch": "2003-06-02",
+   "view": "mars-focus",
+   "home": "in orbit around Mars",
+   "description": "Europe's first spacecraft at Mars, mapping the planet and its atmosphere from orbit since December 2003.",
+   "status": "operating",
+   "status_date": "2026-12-19",
+   "status_url": "https://www.esa.int/articles/about-us/directorates/science/mars-express-factsheet",
+   "status_note": "ESA's Mars Express factsheet: 'Status In operation'. The page shows no date of its own, and no 2026 ESA news item about the craft was found, so the label is kept but marked not confirmed.",
+   "checked": "2026-12-19",
+   "page_date": "undated",
+   "status_confirmed": false,
+   "new": true,
+   "centre": {
+    "id": "499",
+    "name": "Mars"
+   },
+   "sun_table": false
+  },
+  {
+   "slug": "exomars-tgo",
+   "name": "ExoMars Trace Gas Orbiter",
+   "horizons_id": "-143",
+   "agency": "ESA/Roscosmos",
+   "class": "planetary orbiter",
+   "launch": "2016-03-14",
+   "view": "mars-focus",
+   "home": "in orbit around Mars",
+   "description": "Sniffs the Martian atmosphere for methane and other trace gases, and relays most data sent home from the surface.",
+   "status": "operating",
+   "status_date": "2026-10-20",
+   "status_url": "https://explorationscience.esa.int/esa-appoints-new-scientists-to-support-exomars-trace-gas-orbiter-mission/",
+   "status_note": "ESA Exploration Science, 2026-10-20: ESA has appointed new scientists to work with TGO data, 'reinforcing the mission's role'; ESOC's TGO page says 'Status Current' and that TGO relays about 60% of all data sent to Earth from Mars.",
+   "checked": "2026-12-19",
+   "page_date": "2026-10-20",
+   "status_confirmed": true,
+   "new": true,
+   "centre": {
+    "id": "499",
+    "name": "Mars"
+   },
+   "sun_table": false
+  },
+  {
+   "slug": "hope",
+   "name": "Hope (Emirates Mars Mission)",
+   "horizons_id": "-62",
+   "agency": "UAE Space Agency / MBRSC",
+   "class": "planetary orbiter",
+   "launch": "2020-07-19",
+   "view": "mars-focus",
+   "home": "in orbit around Mars",
+   "description": "The Arab world's first interplanetary mission, watching Mars' weather and atmosphere from a high orbit.",
+   "status": "operating",
+   "status_date": "2026-12-19",
+   "status_url": "https://space.gov.ae/en/projects-and-initiatives/space-exploration/emirates-mars-mission",
+   "status_note": "UAE Space Agency page: 'the mission will be extended to continue to provide valuable insights about Mars'. No date on the page and no 2026 decision found, so the label is not confirmed.",
+   "checked": "2026-12-19",
+   "page_date": "undated",
+   "status_confirmed": false,
+   "new": true,
+   "centre": {
+    "id": "499",
+    "name": "Mars"
+   },
+   "sun_table": false,
+   "id_note": "Horizons calls it 'EMM'."
+  },
+  {
+   "slug": "escapade",
+   "name": "ESCAPADE",
+   "horizons_id": "-9901495",
+   "agency": "NASA / UC Berkeley",
+   "class": "deep-space probe",
+   "launch": "2025-11-13",
+   "view": "free-camera",
+   "home": "en route to Mars",
+   "description": "Two small twin craft sent to study how the solar wind strips Mars' atmosphere; they swung past Earth in November 2026 to reach Mars in 2027.",
+   "status": "cruising",
+   "status_date": "2026-11-10",
+   "status_url": "https://science.nasa.gov/mission/escapade/",
+   "status_note": "NASA's ESCAPADE page (last updated 2026-11-10): launched 2025-11-13, 'as the two planets aligned in November 2026, the spacecraft used Earth's gravity to slingshot toward Mars'.",
+   "checked": "2026-12-19",
+   "page_date": "2026-11-10",
+   "status_confirmed": true,
+   "new": true,
+   "id_note": "Horizons has one entry for the pair, named 'EscaPADE STAGE'; it is drawn as one craft."
+  },
+  {
+   "slug": "lro",
+   "name": "Lunar Reconnaissance Orbiter",
+   "horizons_id": "-85",
+   "agency": "NASA",
+   "class": "planetary orbiter",
+   "launch": "2009-06-18",
+   "view": "moon-focus",
+   "home": "in orbit around the Moon",
+   "description": "Has mapped the Moon from a low orbit since 2009, the longest-lived lunar orbiter.",
+   "status": "operating",
+   "status_date": "2026-10-27",
+   "status_url": "https://science.nasa.gov/mission/lro/",
+   "status_note": "NASA's LRO page (last updated 2026-10-27): 'LRO has been studying the Moon from up close since 2009, making it the longest-lived lunar orbiting mission ever.'",
+   "checked": "2026-12-19",
+   "page_date": "2026-10-27",
+   "status_confirmed": true,
+   "new": true,
+   "centre": {
+    "id": "301",
+    "name": "Moon"
+   },
+   "sun_table": false
+  },
+  {
+   "slug": "danuri",
+   "name": "Danuri (KPLO)",
+   "horizons_id": "-155",
+   "agency": "KARI",
+   "class": "planetary orbiter",
+   "launch": "2022-08-05",
+   "view": "moon-focus",
+   "home": "in orbit around the Moon",
+   "description": "South Korea's first Moon mission, a lunar orbiter carrying a NASA camera for the dark floors of polar craters.",
+   "status": "operating",
+   "status_date": "2026-12-19",
+   "status_url": "https://www.kari.re.kr/eng/",
+   "status_note": "KARI's English home page: 'Danuri is currently carrying out its mission... its operational life has been extended from 2023 to 2027'. The page carries only a 2025 copyright line, so the label is not confirmed for December 2026.",
+   "checked": "2026-12-19",
+   "page_date": "undated (footer: 2025)",
+   "status_confirmed": false,
+   "new": true,
+   "centre": {
+    "id": "301",
+    "name": "Moon"
+   },
+   "sun_table": false
+  },
+  {
+   "slug": "wind",
+   "name": "Wind",
+   "horizons_id": "-8",
+   "agency": "NASA",
+   "class": "solar probe",
+   "launch": "1994-11-01",
+   "view": "free-camera",
+   "home": "Sun-Earth L1",
+   "description": "Has watched the solar wind just before it reaches Earth since 1994.",
+   "status": "operating",
+   "status_date": "2026-04-30",
+   "status_url": "https://wind.nasa.gov/",
+   "status_note": "Wind project page: 'Mission Highlight [April 2026]'; NASA's Wind page (2026-03-11): the spacecraft 'observes the solar wind that is about to impact the magnetosphere of Earth'.",
+   "checked": "2026-12-19",
+   "page_date": "2026-04",
+   "status_confirmed": true,
+   "new": true
+  },
+  {
+   "slug": "ace",
+   "name": "ACE",
+   "horizons_id": "-92",
+   "agency": "NASA",
+   "class": "solar probe",
+   "launch": "1997-08-25",
+   "view": "free-camera",
+   "home": "Sun-Earth L1",
+   "description": "Samples particles from the Sun and deep space and gives early warning of geomagnetic storms.",
+   "status": "operating",
+   "status_date": "2026-11-10",
+   "status_url": "https://science.nasa.gov/mission/ace/",
+   "status_note": "NASA's ACE page (last updated 2026-11-10): 'ACE continues to provide space weather reports and warnings of geomagnetic storms'.",
+   "checked": "2026-12-19",
+   "page_date": "2026-11-10",
+   "status_confirmed": true,
+   "new": true
+  },
+  {
+   "slug": "aditya-l1",
+   "name": "Aditya-L1",
+   "horizons_id": "-156",
+   "agency": "ISRO",
+   "class": "solar probe",
+   "launch": "2023-09-02",
+   "view": "free-camera",
+   "home": "Sun-Earth L1",
+   "description": "India's first solar observatory, studying the Sun's outer atmosphere from a halo orbit at L1.",
+   "status": "operating",
+   "status_date": "2026-10-15",
+   "status_url": "https://www.isro.gov.in/Coronagraphs_India_Aditya_L1_Europe_Proba_3.html",
+   "status_note": "ISRO's 2026-10-15 news item reports a joint analysis of Aditya-L1 coronagraph data with ESA's Proba-3 (published results); ISRO's Aditya-L1 page gives only 2023-24 events. No page states the craft's current health, so the label is not confirmed.",
+   "checked": "2026-12-19",
+   "page_date": "2026-10-15",
+   "status_confirmed": false,
+   "new": true,
+   "id_note": "Horizons lists it as 'Aditya-L1'."
+  },
+  {
+   "slug": "solar-1",
+   "name": "SOLAR-1 (SWFO-L1)",
+   "horizons_id": "-231",
+   "agency": "NOAA",
+   "class": "solar probe",
+   "launch": "2025-09-24",
+   "view": "free-camera",
+   "home": "Sun-Earth L1",
+   "description": "NOAA's space-weather sentinel at L1, watching the solar wind and the Sun's corona for storms heading our way.",
+   "status": "operating",
+   "status_date": "2026-12-13",
+   "status_url": "https://www.ospo.noaa.gov/operations/swfo/status.html",
+   "status_note": "NOAA OSPO's SOLAR-1 status page: operational since 2026-06-10, with alerts dated 2026-12-13 about a data outage (an anomaly notice) and a planned station-keeping manoeuvre on 2026-12-02. Renamed from SWFO-L1.",
+   "checked": "2026-12-19",
+   "page_date": "2026-12-13",
+   "status_confirmed": true,
+   "new": true,
+   "id_note": "Horizons lists it as 'SWFO-L1'."
+  },
+  {
+   "slug": "euclid",
+   "name": "Euclid",
+   "horizons_id": "-680",
+   "agency": "ESA",
+   "class": "space telescope",
+   "launch": "2023-07-01",
+   "view": "free-camera",
+   "home": "Sun-Earth L2",
+   "description": "Maps the dark Universe by surveying billions of galaxies across a third of the sky.",
+   "status": "operating",
+   "status_date": "2026-10-19",
+   "status_url": "https://www.esa.int/missions/about-us/directorates/science/euclid",
+   "status_note": "ESA's Euclid page: newest item 2026-10-19, 'Euclid discovers new comet', from images taken 2026-09-16 to 09-24.",
+   "checked": "2026-12-19",
+   "page_date": "2026-10-19",
+   "status_confirmed": true,
+   "new": true
+  },
+  {
+   "slug": "roman",
+   "name": "Nancy Grace Roman Space Telescope",
+   "horizons_id": "-211",
+   "agency": "NASA",
+   "class": "space telescope",
+   "launch": "2026-08-30",
+   "view": "free-camera",
+   "home": "Sun-Earth L2",
+   "description": "A wide-field infrared telescope for dark energy, dark matter and exoplanets, launched in August 2026 and now being commissioned.",
+   "status": "commissioning",
+   "status_date": "2026-12-17",
+   "status_url": "https://science.nasa.gov/mission/roman-space-telescope/",
+   "status_note": "NASA's Roman page (last updated 2026-12-17): launch 2026-08-30, a 'Roman Commissioning' section, and the first seven images released.",
+   "checked": "2026-12-19",
+   "page_date": "2026-12-17",
+   "status_confirmed": true,
+   "new": true
+  },
+  {
+   "slug": "stereo-a",
+   "name": "STEREO-A",
+   "horizons_id": "-234",
+   "agency": "NASA",
+   "class": "solar probe",
+   "launch": "2006-10-26",
+   "view": "free-camera",
+   "home": "Earth-leading solar orbit",
+   "description": "One of two twin craft that gave the first 3D views of the Sun's storms; this one still watches from ahead of Earth.",
+   "status": "operating",
+   "status_date": "2026-12-17",
+   "status_url": "https://science.nasa.gov/mission/stereo/",
+   "status_note": "NASA's STEREO page (last updated 2026-12-17): 'The STEREO-A spacecraft continues to study the Sun to this day'.",
+   "checked": "2026-12-19",
+   "page_date": "2026-12-17",
+   "status_confirmed": true,
+   "new": true
+  },
+  {
+   "slug": "lucy",
+   "name": "Lucy",
+   "horizons_id": "-49",
+   "agency": "NASA",
+   "class": "deep-space probe",
+   "launch": "2021-10-16",
+   "view": "free-camera",
+   "home": "inner solar system",
+   "description": "On a twelve-year trip to eight asteroids, most of them Jupiter's Trojans; next stop Eurybates in August 2027.",
+   "status": "cruising",
+   "status_date": "2026-09-08",
+   "status_url": "https://science.nasa.gov/mission/lucy/",
+   "status_note": "NASA's Lucy page (last updated 2026-09-08) lists Donaldjohanson (2025-04-20) as done and Eurybates (2027-08-11) as next, but states no current health, so the label is not confirmed.",
+   "checked": "2026-12-19",
+   "page_date": "2026-09-08",
+   "status_confirmed": false,
+   "new": true
+  },
+  {
+   "slug": "psyche",
+   "name": "Psyche",
+   "horizons_id": "-255",
+   "agency": "NASA",
+   "class": "deep-space probe",
+   "launch": "2023-10-13",
+   "view": "free-camera",
+   "home": "inner solar system",
+   "description": "Heading for a metal-rich asteroid in the main belt, arriving in 2029.",
+   "status": "cruising",
+   "status_date": "2026-11-03",
+   "status_url": "https://science.nasa.gov/mission/psyche/",
+   "status_note": "NASA's Psyche page (last updated 2026-11-03): 'on its way to begin exploring asteroid Psyche by August 2029'.",
+   "checked": "2026-12-19",
+   "page_date": "2026-11-03",
+   "status_confirmed": true,
+   "new": true
+  },
+  {
+   "slug": "osiris-apex",
+   "name": "OSIRIS-APEX",
+   "horizons_id": "-64",
+   "agency": "NASA",
+   "class": "deep-space probe",
+   "launch": "2016-09-08",
+   "view": "free-camera",
+   "home": "inner solar system",
+   "description": "The OSIRIS-REx spacecraft on a new mission, heading for the asteroid Apophis and its close pass of Earth in 2029.",
+   "status": "cruising",
+   "status_date": "2026-12-16",
+   "status_url": "https://science.nasa.gov/mission/osiris-apex/",
+   "status_note": "NASA's OSIRIS-APEX page (last updated 2026-12-16): 'NASA's asteroid-bound OSIRIS-APEX'; Apophis encounter April 2029.",
+   "checked": "2026-12-19",
+   "page_date": "2026-12-16",
+   "status_confirmed": true,
+   "new": true,
+   "id_note": "Horizons lists the spacecraft as 'OSIRIS-REx' (-64)."
+  },
+  {
+   "slug": "hayabusa2",
+   "name": "Hayabusa2",
+   "horizons_id": "-37",
+   "agency": "JAXA",
+   "class": "deep-space probe",
+   "launch": "2014-12-03",
+   "view": "free-camera",
+   "home": "inner solar system",
+   "description": "Returned samples of asteroid Ryugu in 2020 and flew on; it passed asteroid Torifune in July 2026 and now heads for 2015 BM510.",
+   "status": "cruising",
+   "status_date": "2026-12-08",
+   "status_url": "https://www.hayabusa2.jaxa.jp/news/status/",
+   "status_note": "JAXA's Hayabusa2 operations report (entry of 2026-12-08, in Japanese): flew past Torifune on 2026-07-05 at 744 m; ion engine trouble in August ended the plan for 1998 KY26; the new target is 2015 BM510 (flyby April 2028).",
+   "checked": "2026-12-19",
+   "page_date": "2026-12-08",
+   "status_confirmed": true,
+   "new": true,
+   "id_note": "Horizons lists it as 'Hayabusa 2'. The table follows Horizons' ephemeris; the retargeting of 2026-11 may not be in it yet."
+  },
+  {
+   "slug": "juice",
+   "name": "Juice",
+   "horizons_id": "-28",
+   "agency": "ESA",
+   "class": "deep-space probe",
+   "launch": "2023-04-14",
+   "view": "free-camera",
+   "home": "inner solar system",
+   "description": "ESA's Jupiter Icy Moons Explorer, on its way to Jupiter's moons, arriving in 2031.",
+   "status": "cruising",
+   "status_date": "2026-09-28",
+   "status_url": "https://www.esa.int/missions/about-us/directorates/science/juice",
+   "status_note": "ESA's Juice page: 2026-09-28 'Successful Earth flyby improves Juice's course to Jupiter'; flybys en route listed through January 2029.",
+   "checked": "2026-12-19",
+   "page_date": "2026-09-28",
+   "status_confirmed": true,
+   "new": true
+  }
+ ],
+ "drops": [
+  {
+   "slug": "mars-odyssey",
+   "name": "2001 Mars Odyssey",
+   "reason": "status ended: NASA's Odyssey page (last updated 2026-12-18) says the orbiter reached its end of mission on 2026-12-07."
+  },
+  {
+   "slug": "maven",
+   "name": "MAVEN",
+   "reason": "status ended: NASA's MAVEN page (2026-12-10) says the mission ended after loss of signal on 2025-12-06; a review board found it not recoverable. Horizons' ephemeris also ends 2026-03-01."
+  },
+  {
+   "slug": "gaia",
+   "name": "Gaia",
+   "reason": "status ended: ESA retired Gaia on 2025-03-27 (COSMOS: spacecraft passivation). Horizons still carries its trajectory."
+  },
+  {
+   "slug": "tianwen-1",
+   "name": "Tianwen-1",
+   "reason": "Horizons' ephemeris for it ends 2021-02-10."
+  },
+  {
+   "slug": "mars-orbiter-mission",
+   "name": "Mars Orbiter Mission",
+   "reason": "Horizons' ephemeris ends 2022-11-26 and the mission is over."
+  },
+  {
+   "slug": "capstone",
+   "name": "CAPSTONE",
+   "reason": "Horizons' ephemeris ends 2026-08-14."
+  },
+  {
+   "slug": "mmx",
+   "name": "MMX",
+   "reason": "Horizons' ephemeris ends 2027-01-15, less than 30 days after the 2026-12-19 build."
+  },
+  {
+   "slug": "chandrayaan-2",
+   "name": "Chandrayaan-2 orbiter",
+   "reason": "Horizons' ephemeris ends 2027-01-16, less than 30 days after the 2026-12-19 build."
+  },
+  {
+   "slug": "artemis-p1",
+   "name": "ARTEMIS P1 (THEMIS-B)",
+   "reason": "Horizons' ephemeris ends 2027-01-06, less than 30 days after the build."
+  },
+  {
+   "slug": "artemis-p2",
+   "name": "ARTEMIS P2 (THEMIS-C)",
+   "reason": "Horizons' ephemeris ends 2027-01-06, less than 30 days after the build."
+  },
+  {
+   "slug": "imap",
+   "name": "IMAP",
+   "reason": "Horizons' ephemeris ends 2027-01-03, less than 30 days after the build."
+  },
+  {
+   "slug": "dscovr",
+   "name": "DSCOVR",
+   "reason": "Horizons' ephemeris ends 2027-01-03, less than 30 days after the build."
+  },
+  {
+   "slug": "hera",
+   "name": "Hera",
+   "reason": "Horizons' ephemeris ends 2027-01-12, less than 30 days after the build."
+  },
+  {
+   "slug": "lunar-flashlight",
+   "name": "Lunar Flashlight",
+   "reason": "no readable official status page (NASA's page returned no mission text), so a status could not be recorded."
+  },
+  {
+   "slug": "mio",
+   "name": "Mio (BepiColombo's second orbiter)",
+   "reason": "no ephemeris: Horizons carries only 'MPO-BepiColombo' (-121); Mio separated on 2026-12-09 and has no entry of its own (lookup for Mio, MMO, MIO returned nothing)."
+  },
+  {
+   "slug": "queqiao-2",
+   "name": "Queqiao-2",
+   "reason": "no Horizons entry found by name (lookups for 'Queqiao', 'Queqiao-2' returned nothing)."
+  },
+  {
+   "slug": "spektr-rg",
+   "name": "Spektr-RG",
+   "reason": "no Horizons entry found by name (lookups for 'Spektr-RG', 'SRG', 'Spectrum-RG' returned nothing)."
+  },
+  {
+   "slug": "tianwen-2",
+   "name": "Tianwen-2",
+   "reason": "no Horizons entry found by name (lookups for 'Tianwen-2', 'Tianwen' returned nothing)."
+  },
+  {
+   "slug": "escapade-blue-gold",
+   "name": "ESCAPADE Blue and Gold (separately)",
+   "reason": "Horizons has a single 'EscaPADE STAGE' entry for the pair; listed once as ESCAPADE."
+  }
+ ]
+}
