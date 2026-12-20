@@ -165,6 +165,7 @@ class Frame:
     suffix: str
     centre_name: str
     km: float
+    code: str = "500@10"  # the Horizons CENTER of the table
 
 
 def load_config2(path: Path = CONFIG2) -> dict[str, Any]:
@@ -193,6 +194,7 @@ def frames_of(c: dict[str, Any], views: dict[str, Any]) -> list[Frame]:
                 "-" + c["centre"]["name"].lower(),
                 c["centre"]["name"],
                 km_for(c, views),
+                "500@" + c["centre"]["id"],
             )
         )
     return out
@@ -246,9 +248,7 @@ def build_craft(
                     c["horizons_id"],
                     start,
                     stop,
-                    CENTRE_CODES.get(f.centre_name, "500@10")
-                    if f.centre_name != "Sun"
-                    else "500@10",
+                    f.code,
                     f.km,
                 )
             except NoCoverage as e:
@@ -647,7 +647,9 @@ def validate(
             if key not in e:
                 continue
             t = unpack(gzip.decompress((stage / "craft" / "v1" / e[key]["file"]).read_bytes()))
-            centre = CENTRE_CODES[e[key]["centre"]]
+            centre = CENTRE_CODES[
+                e[key]["centre"]
+            ]  # the code the table was built with (tests check)
             eps = random_epochs(t.t0, t.t_end, t.step, n, seed=zlib.crc32(e["slug"].encode()))
             pos, _ = hz.vectors_at(e["horizons_id"], eps, centre)
             err = table_error_km(t.pos, t.vel, t.t0, t.step, eps, pos)

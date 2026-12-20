@@ -317,3 +317,17 @@ def test_control_command_finds_bodies_that_fail_with_half_the_nodes(tmp_path: Pa
     )
     rows = {r["name"]: r["max_px"] for r in b2.control(tmp_path)}
     assert set(rows) == {"F", "P"} and rows["F"] > b2.TOL_PX
+
+
+def test_every_table_is_requested_in_the_centre_it_is_labelled_with(tmp_path: Path) -> None:
+    """Juno (Jupiter-centred) was once built Sun-centred because a lookup table lacked Jupiter."""
+    cfg1 = cb.load_config()
+    cfg2 = b2.load_config2()
+    hz = FakeHz()
+    craft = [c for c in b2.all_craft(cfg1, cfg2) if c.get("centre")]
+    assert {c["slug"] for c in craft} >= {"juno", "mro", "bepicolombo", "lro", "exomars-tgo"}
+    b2.build_craft(tmp_path, NOW, hz, craft, cfg1["views"] | cfg2["views"], cfg1)  # type: ignore[arg-type]
+    asked = {(h, c) for h, c, _ in hz.calls}
+    for c in craft:
+        assert (c["horizons_id"], "500@" + c["centre"]["id"]) in asked, c["slug"]
+        assert b2.CENTRE_CODES[c["centre"]["name"]] == "500@" + c["centre"]["id"], c["slug"]
