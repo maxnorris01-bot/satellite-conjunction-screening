@@ -31,6 +31,7 @@ the checkmark itself. Add new items as they come up; don't wait for a session's 
       - [ ] Viewer work in portfolio-site: read `table_centred.centre == "Moon"` and the new
         `moons/v1` MOON files (format in `docs/craft-tables-batch2.md`).
       - [ ] Weekly refresh (`make craft-batch2-refresh`, then `craft-batch2-validate`); not scheduled.
+      - [ ] MRO's Horizons ephemeris ends 2027-01-04, earlier than the rest (2027-01-20): refresh early.
       - [ ] Psyche's Horizons ephemeris has a 26,600 km jump near 2027-01-05; recheck on the next build.
       - [ ] Horizons redistribution terms are still unconfirmed.
 

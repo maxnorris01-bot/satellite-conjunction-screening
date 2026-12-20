@@ -227,6 +227,8 @@ scheduled; Max sets that himself.
 
 ## Known limits
 
+- **MRO's Horizons ephemeris ends 2027-01-04** (15 days after the build, so it passes the first ten's
+  8-day rule but not the new craft's 30 days). Its table stops there; refresh by 2026-12-30 anyway.
 - Statuses are labels from official pages read on 2026-12-19/20; five stayed "not confirmed"
   (Mars Express, Hope, Danuri, Aditya-L1, Lucy) and Juno stays not confirmed.
 - Craft whose Horizons ephemeris ends inside 30 days (IMAP, DSCOVR, ARTEMIS P1/P2, Hera, MMX,
