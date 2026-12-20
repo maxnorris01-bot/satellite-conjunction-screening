@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "note": "Moons other than Earth's Moon and the four Galilean moons (the viewer gets those from astronomy-engine). Horizons vectors centred on the parent planet's centre, ecliptic J2000 with ICRF axes. Horizons' terms for redistributing this data are unconfirmed. Radii are the viewer's (portfolio-site src/satpov2/world.ts PLANET_RADIUS_KM); the gate is 0.8 px at the closest planet zoom, where the disc fills a 640 px view height (1 px = radius / 320).",
+  "parents": [
+    {"slug": "mars", "name": "Mars", "id": "499", "radius_km": 3396.2,
+     "moons": [{"name": "Phobos", "id": "401"}, {"name": "Deimos", "id": "402"}]},
+    {"slug": "saturn", "name": "Saturn", "id": "699", "radius_km": 60268,
+     "moons": [{"name": "Mimas", "id": "601"}, {"name": "Enceladus", "id": "602"}, {"name": "Tethys", "id": "603"}, {"name": "Dione", "id": "604"}, {"name": "Rhea", "id": "605"}, {"name": "Titan", "id": "606"}, {"name": "Hyperion", "id": "607"}, {"name": "Iapetus", "id": "608"}, {"name": "Phoebe", "id": "609"}]},
+    {"slug": "uranus", "name": "Uranus", "id": "799", "radius_km": 25559,
+     "moons": [{"name": "Miranda", "id": "705"}, {"name": "Ariel", "id": "701"}, {"name": "Umbriel", "id": "702"}, {"name": "Titania", "id": "703"}, {"name": "Oberon", "id": "704"}]},
+    {"slug": "neptune", "name": "Neptune", "id": "899", "radius_km": 24764,
+     "moons": [{"name": "Triton", "id": "801"}, {"name": "Proteus", "id": "808"}]}
+  ]
+}
