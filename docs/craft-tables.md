@@ -4,6 +4,8 @@ Ephemeris tables for deep-space craft, read by the SatPOV v2 viewer in `portfoli
 NASA/JPL Horizons by `src/app/craft/`. Separate from the daily conjunction run: nothing here is
 imported by it. Craft list and per-craft settings: `config/craft.json`.
 
+*Batch 2 (more craft, a refresh of these ten, and the moon tables): `docs/craft-tables-batch2.md`.*
+
 **Credit (shown while the data is on screen): NASA/JPL Horizons On-Line Ephemeris System.**
 Horizons' terms for redistributing this data are **unconfirmed**; this repo states no licence for it.
 

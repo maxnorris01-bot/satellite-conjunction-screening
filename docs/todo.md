@@ -16,6 +16,24 @@ the checkmark itself. Add new items as they come up; don't wait for a session's 
       - [ ] Stage B (the viewer, in portfolio-site) is a later session.
       - [ ] Note: `docs/sessions/2026-10-14-gaia-star-data.md` says `sftp> put -R` (and `exit`); the Fly sftp shell has neither. Copy one tar file instead (see `docs/craft-tables.md`). Old note left unedited.
 
+- [ ] **Craft batch 2 (B1a): 18 more craft, the first ten refreshed, 18 moons** (branch
+      `feat/craft-batch2`; docs `docs/craft-tables-batch2.md`; session note
+      `docs/sessions/2026-12-20-craft-batch2.md`).
+      - [x] 2026-12-20: builder with an accuracy gate (0.8 px), moon tables, validation against
+        fresh Horizons, staging tree and tar, tests, docs. Nothing uploaded.
+      - [ ] Max: upload (one tar, steps in `docs/craft-tables-batch2.md`). The first ten tables
+        run out on 2027-01-07; this batch's run to 2027-01-20, so refresh by about 2026-12-30.
+      - [ ] Max: statuses still "not confirmed": Mars Express, Hope, Danuri, Aditya-L1, Lucy, Juno.
+      - [ ] The brief aimed for about 35 new craft; 18 qualify (the rest: ended, no Horizons entry
+        by name, or Horizons coverage under 30 days: IMAP, DSCOVR, ARTEMIS P1/P2, Hera, MMX,
+        Chandrayaan-2). Rebuild later and they may return. Queqiao-2, Spektr-RG, Tianwen-2 and
+        Mio have no Horizons entry found by name.
+      - [ ] Viewer work in portfolio-site: read `table_centred.centre == "Moon"` and the new
+        `moons/v1` MOON files (format in `docs/craft-tables-batch2.md`).
+      - [ ] Weekly refresh (`make craft-batch2-refresh`, then `craft-batch2-validate`); not scheduled.
+      - [ ] Psyche's Horizons ephemeris has a 26,600 km jump near 2027-01-05; recheck on the next build.
+      - [ ] Horizons redistribution terms are still unconfirmed.
+
 *Phase per the 2026-10-03 gate decision (go) in `docs/working-notes-and-decisions.md`: the
 foundation and the frame-time spike are both done, so Phase 1 of the visualization vision is now
 the active work.*
