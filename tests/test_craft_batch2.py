@@ -331,3 +331,35 @@ def test_every_table_is_requested_in_the_centre_it_is_labelled_with(tmp_path: Pa
     for c in craft:
         assert (c["horizons_id"], "500@" + c["centre"]["id"]) in asked, c["slug"]
         assert b2.CENTRE_CODES[c["centre"]["name"]] == "500@" + c["centre"]["id"], c["slug"]
+
+
+def test_check_stage_accepts_a_built_tree_and_flags_junk(tmp_path: Path) -> None:
+    cfg = _cfg2()
+    b2.build_craft(tmp_path / "craft" / "v1", NOW, FakeHz(), cfg["craft"][:1], VIEWS, cfg)  # type: ignore[arg-type]
+    a = orbit(40, 1800.0, 9.4e3, 27540.0, 1.7e9)
+    raw = b2.pack_moons(a.t0, 1800.0, [(a.pos, a.vel)])
+    from app.craft.table import gzip_bytes
+
+    gz = gzip_bytes(raw)
+    (tmp_path / "moons" / "v1" / "tables").mkdir(parents=True)
+    (tmp_path / "moons" / "v1" / "tables" / "mars-1.bin.gz").write_bytes(gz)
+    import hashlib
+
+    t_end = a.t0 + 39 * 1800.0
+    (tmp_path / "moons" / "v1" / "manifest.json").write_text(
+        json.dumps(
+            {
+                "parents": [
+                    {
+                        "file": "tables/mars-1.bin.gz", "sha256": hashlib.sha256(gz).hexdigest(),
+                        "gz_bytes": len(gz), "bytes": len(raw), "count": 40, "step_s": 1800,
+                        "start": cb.iso(a.t0), "coverage_end": cb.iso(t_end),
+                        "moons": [{"name": "P"}],
+                    }
+                ]
+            }
+        )
+    )  # fmt: skip
+    assert b2.check_stage(tmp_path) == []
+    (tmp_path / "craft" / "v1" / "tables" / "._x").write_bytes(b"junk")
+    assert any("junk" in p for p in b2.check_stage(tmp_path))

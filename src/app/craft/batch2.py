@@ -562,6 +562,51 @@ def control(stage: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def check_stage(stage: Path) -> list[str]:
+    """D5-2: every written file parses with the readers, re-packs to the same bytes, matches its
+    manifest entry (count, step, start, end, size, sha256), and the tree holds no junk files.
+    Returns the problems (empty when clean)."""
+    bad: list[str] = []
+    for p in stage.rglob("*"):
+        if p.is_file() and (p.name.startswith(".") or p.name == ".DS_Store"):
+            bad.append(f"junk file {p.relative_to(stage)}")
+
+    def entry(
+        rel: Path, e: dict[str, Any], raw: bytes, gz: bytes, count: int, t0: float, step: float
+    ) -> None:
+        if hashlib.sha256(gz).hexdigest() != e["sha256"] or len(gz) != e["gz_bytes"]:
+            bad.append(f"{rel}: checksum or size differs from the manifest")
+        if len(raw) != e["bytes"] or count != e["count"] or step != e["step_s"]:
+            bad.append(f"{rel}: count, step or size differs from the manifest")
+        if iso(t0) != e["start"] or iso(t0 + (count - 1) * step) != e["coverage_end"]:
+            bad.append(f"{rel}: start or coverage end differs from the manifest")
+
+    cm = json.loads((stage / "craft" / "v1" / "manifest.json").read_text())
+    for c in cm["craft"]:
+        for key in ("table", "table_centred"):
+            if key not in c:
+                continue
+            rel = Path("craft/v1") / c[key]["file"]
+            gz = (stage / rel).read_bytes()
+            raw = gzip.decompress(gz)
+            t = unpack(raw)
+            if pack(t) != raw or gzip_bytes(raw) != gz:
+                bad.append(f"{rel}: does not round-trip")
+            entry(rel, c[key], raw, gz, t.count, t.t0, t.step)
+    mm = json.loads((stage / "moons" / "v1" / "manifest.json").read_text())
+    for pn in mm["parents"]:
+        rel = Path("moons/v1") / pn["file"]
+        gz = (stage / rel).read_bytes()
+        raw = gzip.decompress(gz)
+        t0, step, bodies = unpack_moons(raw)
+        if pack_moons(t0, step, bodies) != raw or gzip_bytes(raw) != gz:
+            bad.append(f"{rel}: does not round-trip")
+        if len(bodies) != len(pn["moons"]):
+            bad.append(f"{rel}: body count differs from the manifest")
+        entry(rel, pn, raw, gz, bodies[0][0].shape[0], t0, step)
+    return bad
+
+
 def _now(a: argparse.Namespace) -> datetime:
     return (datetime.fromisoformat(a.now).astimezone(UTC) if a.now else datetime.now(UTC)).replace(
         microsecond=0
@@ -571,7 +616,7 @@ def _now(a: argparse.Namespace) -> datetime:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
-    for name in ("build", "stale", "validate", "control"):
+    for name in ("build", "stale", "validate", "control", "check"):
         s = sub.add_parser(name)
         s.add_argument("--stage", default="/tmp/batchB1a/stage")
         s.add_argument("--now")
@@ -612,6 +657,12 @@ def main(argv: list[str] | None = None) -> int:
             f"moons {sum(x['gz_bytes'] for x in mm['parents']):,} B"
         )
         return 0
+    if a.cmd == "check":
+        problems = check_stage(stage)
+        print(
+            "\n".join(problems) or "stage is clean: every file round-trips and matches its manifest"
+        )
+        return 1 if problems else 0
     if a.cmd == "control":
         rows = control(stage)
         for r in sorted(rows, key=lambda r: -r["max_px"]):
