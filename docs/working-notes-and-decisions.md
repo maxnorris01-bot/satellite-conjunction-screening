@@ -1940,3 +1940,22 @@ Written up in [`docs/sessions/2026-10-17-v1-close-out.md`](sessions/2026-10-17-v
   brief listed because the first run failed them. Details: `docs/sessions/2026-12-07-craft-tables-stage-a.md`.
 - Horizons redistribution terms stay "unconfirmed"; no licence is stated anywhere.
 
+## 2026-12-20: craft batch 2 decisions
+
+- Steps come from an accuracy gate, not from a hand-written list: a fine reference table (5 min, or
+  1 min) per body, then the coarsest step on a ladder whose Hermite curve stays within 0.8 px at the
+  viewer's closest zoom (0.8, tighter than the first batch's 1.0). The nodes written are Horizons'
+  own values (a subsample of the reference). A separate `validate` run asks Horizons afresh at 20
+  random off-node epochs per body; every body passed (craft worst 0.46 px, moons worst 0.40 px).
+- Tables stay float64 `CRFT` v1; the brief's float32 was not used (reason in
+  `docs/craft-tables.md`). Moons get a new `MOON` v1 file, one per parent planet, one common step
+  (the finest of its moons), because a moon system is small and the viewer loads it with its planet.
+- Moon-orbiting craft (LRO, Danuri) are Moon-centred; Mars orbiters Mars-centred, using the same
+  `table_centred` field. Mio and Queqiao-2 could not be added: no Horizons entry found by name.
+- Craft are kept only with Horizons coverage 30 days ahead (new craft); IMAP, DSCOVR, ARTEMIS P1 and
+  P2, Hera, MMX and Chandrayaan-2 fell 2 to 16 days short and were dropped, with the dates recorded.
+- A craft whose official status page has no date of its own keeps its label but is marked
+  "not confirmed" (Mars Express, Hope, Danuri, Aditya-L1, Lucy, and Juno as before).
+- A bug caught by the validation, worth keeping: Juno's Jupiter-centred table was first built
+  Sun-centred because a lookup dict lacked Jupiter; the check against fresh Horizons showed 8e8 km.
+  The builder now takes the centre from the craft's own config and a test checks it.

@@ -98,3 +98,21 @@ craft-accuracy:
 # Dry run: lists what an upload would send. The real upload is a separate, deliberate step.
 craft-upload-plan:
 	uv run python scripts/star_data/upload.py plan --src runs/craft/v1 --prefix craft/v1/
+
+# Craft batch 2 (docs/craft-tables-batch2.md): all craft tables (the first ten refreshed, the new ones)
+# and the moon tables, into a staging tree that mirrors the bucket (craft/v1/, moons/v1/).
+# craft-batch2-refresh is the one command for the weekly refresh; nothing here reaches the bucket.
+STAGE ?= /tmp/batchB1a/stage
+.PHONY: craft-batch2-refresh craft-batch2-validate craft-batch2-stale craft-batch2-tar
+craft-batch2-refresh:
+	uv run python -m app.craft.batch2 build --stage $(STAGE)
+	uv run python -m app.craft.batch2 stale --stage $(STAGE)
+
+craft-batch2-validate:
+	uv run python -m app.craft.batch2 validate --stage $(STAGE) --out $(STAGE)/../validation.json
+
+craft-batch2-stale:
+	uv run python -m app.craft.batch2 stale --stage $(STAGE)
+
+craft-batch2-tar:
+	COPYFILE_DISABLE=1 tar cf $(STAGE)/../craft-batch2.tar -C $(STAGE) craft moons
