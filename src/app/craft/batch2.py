@@ -492,7 +492,7 @@ def random_epochs(t0: float, t_end: float, step: float, n: int, seed: int) -> li
         i = rng.randrange(0, k)
         f = rng.uniform(0.15, 0.85)
         out.append(datetime.fromtimestamp(t0 + (i + f) * step, UTC).replace(microsecond=0))
-    return out
+    return sorted(out)  # Horizons returns a TLIST in time order
 
 
 def table_error_km(
@@ -523,6 +523,39 @@ def staleness(stage: Path, now: datetime) -> list[tuple[str, float]]:
     return rows
 
 
+def control(stage: Path) -> list[dict[str, Any]]:
+    """D5-1 control: every body's table with every other node removed, against the full table (whose
+    nodes are Horizons' own values). At least one body must fail, or the gate sees nothing."""
+    rows: list[dict[str, Any]] = []
+    cm = json.loads((stage / "craft" / "v1" / "manifest.json").read_text())
+    for e in cm["craft"]:
+        for key in ("table", "table_centred"):
+            if key not in e:
+                continue
+            full = unpack(gzip.decompress((stage / "craft" / "v1" / e[key]["file"]).read_bytes()))
+            half = Table(full.t0, full.step * 2, full.pos[::2].copy(), full.vel[::2].copy())
+            err = interval_errors(half, full).max()
+            kmpp = e[key]["gate"]["km_per_px"]
+            rows.append({"name": e["name"], "step_s": int(half.step), "max_px": float(err / kmpp)})
+    mm = json.loads((stage / "moons" / "v1" / "manifest.json").read_text())
+    for pnt in mm["parents"]:
+        t0, step, bodies = unpack_moons(
+            gzip.decompress((stage / "moons" / "v1" / pnt["file"]).read_bytes())
+        )
+        for m, (pos, vel) in zip(pnt["moons"], bodies, strict=True):
+            full = Table(t0, step, pos, vel)
+            half = Table(t0, step * 2, pos[::2].copy(), vel[::2].copy())
+            err = interval_errors(half, full).max()
+            rows.append(
+                {
+                    "name": m["name"],
+                    "step_s": int(half.step),
+                    "max_px": float(err / pnt["gate"]["km_per_px"]),
+                }
+            )
+    return rows
+
+
 def _now(a: argparse.Namespace) -> datetime:
     return (datetime.fromisoformat(a.now).astimezone(UTC) if a.now else datetime.now(UTC)).replace(
         microsecond=0
@@ -532,7 +565,7 @@ def _now(a: argparse.Namespace) -> datetime:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
-    for name in ("build", "stale", "validate"):
+    for name in ("build", "stale", "validate", "control"):
         s = sub.add_parser(name)
         s.add_argument("--stage", default="/tmp/batchB1a/stage")
         s.add_argument("--now")
@@ -573,6 +606,18 @@ def main(argv: list[str] | None = None) -> int:
             f"moons {sum(x['gz_bytes'] for x in mm['parents']):,} B"
         )
         return 0
+    if a.cmd == "control":
+        rows = control(stage)
+        for r in sorted(rows, key=lambda r: -r["max_px"]):
+            print(
+                f"{r['name']:<34} every other node (step {r['step_s']:>6} s): {r['max_px']:9.3f} px"
+            )
+        failing = [r for r in rows if r["max_px"] > TOL_PX]
+        print(
+            f"CONTROL: {len(failing)} of {len(rows)} bodies fail the {TOL_PX} px gate "
+            "with half the nodes"
+        )
+        return 0 if failing else 1
     if a.cmd == "stale":
         for name, days in sorted(staleness(stage, now), key=lambda r: r[1]):
             print(f"{days:7.1f} days  {name}")

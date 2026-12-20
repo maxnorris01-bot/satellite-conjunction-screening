@@ -53,7 +53,8 @@ def headers_for(rel: str) -> dict[str, str]:
 
 
 def is_craft(prefix: str) -> bool:
-    return prefix.startswith("craft/")
+    """craft/ and (batch 2) moons/ prefixes: dated immutable tables, a manifest cached 5 minutes."""
+    return prefix.startswith(("craft/", "moons/"))
 
 
 def craft_headers_for(rel: str) -> dict[str, str]:
@@ -164,7 +165,11 @@ def cmd_verify_craft(a: argparse.Namespace) -> int:
     ok = json.loads(body) == local and "immutable" not in (cc or "")
     bad += not ok
     print(f"  {'ok ' if ok else 'BAD'} manifest.json cache={cc}")
-    tables = [e[k] for e in local["craft"] for k in ("table", "table_centred") if k in e]
+    tables = (
+        [e[k] for e in local["craft"] for k in ("table", "table_centred") if k in e]
+        if "craft" in local
+        else list(local["parents"])  # moons/v1: one table file per parent planet
+    )
     for t in tables:
         body, enc, cc = get(t["file"])
         ok = hashlib.sha256(body).hexdigest() == t["sha256"] and enc == "gzip"
@@ -197,8 +202,8 @@ def cmd_verify(a: argparse.Namespace) -> int:
 
 
 def cmd_delete(a: argparse.Namespace) -> int:
-    if not a.prefix.startswith(("stars/", "craft/")) or len(a.prefix) < 8:
-        sys.exit("refusing: the prefix must be a stars/<version>/ or craft/<version>/ path")
+    if not a.prefix.startswith(("stars/", "craft/", "moons/")) or len(a.prefix) < 8:
+        sys.exit("refusing: the prefix must be a stars/, craft/ or moons/ <version>/ path")
     s3, bucket = _client()
     keys = []
     for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=a.prefix):
