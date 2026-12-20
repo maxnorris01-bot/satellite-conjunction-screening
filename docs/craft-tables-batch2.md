@@ -182,10 +182,10 @@ builder runs locally.
 ```bash
 cd ~/Desktop/Projects/satellite-conjunction-screening
 git checkout feat/craft-batch2            # or main once merged
-make craft-batch2-refresh                 # rebuild everything into /tmp/batchB1a/stage (about 30 minutes)
+make craft-batch2-refresh                 # rebuild everything into /tmp/batchB1a/stage (10 to 30 minutes: one Horizons query at a time)
 make craft-batch2-validate                # fresh Horizons at 20 random epochs per body; exit 0 = all within 0.8 px
 make craft-batch2-tar                     # COPYFILE_DISABLE=1 tar cf /tmp/batchB1a/craft-batch2.tar -C STAGE craft moons
-tar tf /tmp/batchB1a/craft-batch2.tar | grep -c '\.bin\.gz'   # 28 tables
+tar tf /tmp/batchB1a/craft-batch2.tar | grep -c '\.bin\.gz'   # 32 tables (28 craft, 4 moon files)
 
 IMAGE=registry.fly.io/satellite-conjunction-screening:5cd87d7   # the deployed image, as on 2026-12-07
 fly machine run $IMAGE sleep 7200 --name craft-upload --region sjc -a satellite-conjunction-screening
