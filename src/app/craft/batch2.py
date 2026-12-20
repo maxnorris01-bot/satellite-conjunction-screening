@@ -43,7 +43,13 @@ REF_STEPS = [300, 60]  # reference tables: 5 minutes first, 1 minute when 5 minu
 FRACS = (0.25, 0.5, 0.75)
 VIEW_H = 640  # the viewer's reference view height (config/craft.json "views")
 MOON_RADIUS_KM = 1737.4
-CENTRE_CODES = {"Sun": "500@10", "Mercury": "500@199", "Moon": "500@301", "Mars": "500@499"}
+CENTRE_CODES = {
+    "Sun": "500@10",
+    "Mercury": "500@199",
+    "Moon": "500@301",
+    "Mars": "500@499",
+    "Jupiter": "500@599",
+}
 MOON_MAGIC = b"MOON"
 MOON_HEADER = struct.Struct("<4sHBBIIdd")  # 32 bytes, like CRFT: magic, version, itemsize, nbodies
 
