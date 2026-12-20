@@ -215,12 +215,13 @@ def build_craft(
     cfg: dict[str, Any],
     only: set[str] | None = None,
     log: Callable[[str], None] = print,
+    extra_dropped: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     start, stop = window(now)
     stamp = now.strftime("%Y%m%d")
     (out / "tables").mkdir(parents=True, exist_ok=True)
     entries: list[dict[str, Any]] = []
-    dropped: list[dict[str, str]] = []
+    dropped: list[dict[str, str]] = list(extra_dropped or [])
     for c in craft:
         if only and c["slug"] not in only:
             continue
@@ -290,6 +291,8 @@ def build_craft(
             for k, v in c.items()
             if k not in ("view", "step_s", "slug", "sun_table", "new", "drop", "id_note")
         }
+        if c.get("id_note"):
+            meta["horizons_note"] = c["id_note"]
         entries.append(meta | {"slug": c["slug"]} | tabs)
     manifest = {
         "version": 1,
@@ -547,7 +550,16 @@ def main(argv: list[str] | None = None) -> int:
         only = set(a.only) if a.only else None
         views = cfg1["views"] | cfg2.get("views", {})
         craft = all_craft(cfg1, cfg2)
-        m = build_craft(stage / "craft" / "v1", now, hz, craft, views, cfg1, only)
+        m = build_craft(
+            stage / "craft" / "v1",
+            now,
+            hz,
+            craft,
+            views,
+            cfg1,
+            only,
+            extra_dropped=cfg2.get("drops", []),
+        )
         mc = json.loads(MOON_CONFIG.read_text())
         mm = build_moons(stage / "moons" / "v1", now, hz, mc, cfg1, only)
         gz = sum(
